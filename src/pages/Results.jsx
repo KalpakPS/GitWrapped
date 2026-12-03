@@ -10,7 +10,7 @@ import Slide4Heatmap from '../components/slides/Slide4Heatmap';
 import Slide5Hits from '../components/slides/Slide5Hits';
 import Slide6Achievements from '../components/slides/Slide6Achievements';
 import Slide7Identity from '../components/slides/Slide7Identity';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Loader2, AlertCircle, RefreshCcw } from 'lucide-react';
 
 const LOADING_MESSAGES = [
@@ -37,8 +37,7 @@ export default function Results() {
       try {
         const result = await getWrappedData(username);
         setData(result);
-        
-        // Track success
+
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'view_recap_success', {
             'username': username
@@ -47,8 +46,7 @@ export default function Results() {
       } catch (err) {
         console.error(err);
         setError(err.message || 'Failed to fetch data');
-        
-        // Track error
+
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'view_recap_error', {
             'username': username,
@@ -60,7 +58,6 @@ export default function Results() {
 
     fetchData();
 
-    // Loading screen animations
     const messageInterval = setInterval(() => {
       setLoadingMessageIndex(prev => (prev + 1) % LOADING_MESSAGES.length);
     }, 2000);
@@ -80,26 +77,26 @@ export default function Results() {
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6 text-center text-white">
         <div className="wrapped-bg" />
         <motion.div
-           initial={{ scale: 0.9, opacity: 0 }}
-           animate={{ scale: 1, opacity: 1 }}
-           className="glass p-12 rounded-3xl border border-red-500/20 max-w-md w-full"
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="glass p-12 rounded-3xl border border-red-500/20 max-w-md w-full"
         >
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-6" />
           <h2 className="text-2xl font-bold mb-2">Something went wrong</h2>
           <p className="text-white/60 mb-8">{error}</p>
           <div className="flex gap-4">
-             <button 
-               onClick={() => window.location.reload()}
-               className="flex-1 bg-white text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
-             >
-               <RefreshCcw className="w-4 h-4" /> Retry
-             </button>
-             <button 
-               onClick={() => navigate('/')}
-               className="flex-1 bg-white/10 text-white font-bold py-3 rounded-xl cursor-pointer"
-             >
-               Go Home
-             </button>
+            <button
+              onClick={() => window.location.reload()}
+              className="flex-1 bg-white text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <RefreshCcw className="w-4 h-4" /> Retry
+            </button>
+            <button
+              onClick={() => navigate('/')}
+              className="flex-1 bg-white/10 text-white font-bold py-3 rounded-xl cursor-pointer"
+            >
+              Go Home
+            </button>
           </div>
         </motion.div>
       </div>
@@ -120,18 +117,18 @@ export default function Results() {
               <Loader2 className="w-12 h-12 text-primary animate-spin" />
               <div className="absolute inset-0 bg-primary blur-xl opacity-20 animate-pulse" />
             </div>
-            
+
             <div className="space-y-4 w-full">
-               <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <motion.div 
-                    className="h-full bg-primary"
-                    animate={{ width: `${progress}%` }}
-                    transition={{ ease: "linear" }}
-                  />
-               </div>
-               <p className="text-white/40 text-sm font-medium tracking-wide animate-pulse">
+              <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full bg-primary"
+                  animate={{ width: `${progress}%` }}
+                  transition={{ ease: "linear" }}
+                />
+              </div>
+              <p className="text-white/40 text-sm font-medium tracking-wide animate-pulse">
                 {LOADING_MESSAGES[loadingMessageIndex]}
-               </p>
+              </p>
             </div>
           </motion.div>
         </div>
@@ -140,7 +137,10 @@ export default function Results() {
   }
 
   return (
-    <WrappedLayout onExit={() => navigate('/')}>
+    <WrappedLayout
+      onExit={() => navigate('/')}
+      user={{ username: data.username, avatarUrl: data.avatarUrl, name: data.name }}
+    >
       <Slide1Numbers data={data} key="slide1" />
       <Slide2Power data={data} key="slide2" />
       <Slide3DNA data={data} key="slide3" />

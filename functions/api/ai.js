@@ -1,8 +1,54 @@
 /**
  * Cloudflare Pages Function: Securely handle Groq (Free Tier) AI generation
+ * with deterministic stat-driven fallback so the feature never fails.
  */
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+function buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin }) {
+  if (mode === 'battle' && user1 && user2) {
+    const winName = winner?.username || user1.username;
+    const loseName = loser?.username || user2.username;
+    if (margin < 50) {
+      return `@${winName} barely survived @${loseName} by just ${margin} power points in a photo-finish commit sprint. Both of you clearly need to touch grass, but @${winName} gets the trophy for now.`;
+    }
+    if (margin > 200) {
+      return `@${winName} didn't just beat @${loseName} by ${margin} power points, they refactored their entire legacy out of existence. With ${winner?.commits || 0} commits and a ${winner?.streak || 0}-day streak, this wasn't a battle—it was a mercy rule.`;
+    }
+    return `@${winName} takes the crown over @${loseName} with a ${margin}-point lead powered by ${winner?.commits || 0} commits. @${loseName} put up ${loser?.commits || 0} commits, which is cute for a warm-up.`;
+  }
+
+  const commits = stats?.commits ?? 0;
+  const prs = stats?.pullRequests ?? 0;
+  const streak = stats?.streak ?? 0;
+  const activeDays = stats?.activeDays ?? 0;
+  const archetype = stats?.archetype || 'Developer';
+
+  if (mode === 'roast') {
+    if (commits < 100) {
+      return `${commits} commits in a whole year, @${username}? Your GitHub graph looks like a desert with occasional README typos. Even your longest ${streak}-day streak was probably just trying to fix a broken deploy.`;
+    }
+    if (prs < 5 && commits > 200) {
+      return `${commits} commits and only ${prs} pull requests means @${username} pushes straight to main like a menace. A ${streak}-day streak won't save you from whoever has to maintain that repo next.`;
+    }
+    if (activeDays < 80) {
+      return `@${username} logged ${commits} commits across only ${activeDays} active days—pure panic-driven development before deadlines. Calling yourself "${archetype}" is generous when half your calendar is blank.`;
+    }
+    if (commits > 1500) {
+      return `${commits} commits and a ${streak}-day streak—congratulations @${username}, you've officially automated your social life into a green-square factory. Half of those are probably "fix lint" at 2 AM anyway.`;
+    }
+    return `${commits} commits, ${prs} PRs, and ${activeDays} active days is the exact statistical definition of "doing just enough to not get fired," @${username}. At least your "${archetype}" badge sounds cooler than your commit history.`;
+  }
+
+  // hype mode
+  if (commits > 1000 || streak >= 60) {
+    return `@${username} dropped ${commits.toLocaleString()} commits and a relentless ${streak}-day streak—absolute main-character engineering energy all year long.`;
+  }
+  if (prs >= 20) {
+    return `With ${prs} pull requests and ${commits.toLocaleString()} commits, @${username} didn't just ship code this year—they carried the entire squad as a certified ${archetype}.`;
+  }
+  return `@${username} turned ${activeDays} active days and ${commits.toLocaleString()} commits into pure momentum—proof that ${archetype} energy hits different when it's time to ship.`;
+}
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -21,8 +67,8 @@ export async function onRequest(context) {
   const apiKey = env.GROQ_API_KEY;
 
   if (!apiKey) {
-    return new Response(JSON.stringify({ error: 'Groq API key not configured' }), {
-      status: 500,
+    const message = buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin });
+    return new Response(JSON.stringify({ message, source: 'local' }), {
       headers: { 'Content-Type': 'application/json' }
     });
   }
@@ -87,7 +133,6 @@ Archetype: ${stats.archetype}
 Now hype them up in one legendary sentence.
 `;
 
-
   const battlePrompt = `
 You are an unhinged, legendary e-sports commentator for the GitHub Open Source Olympics — 
 think ESPN meets Stack Overflow. You've seen thousands of code battles and you have OPINIONS.
@@ -128,7 +173,7 @@ Commentate.
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: model,
+        model,
         messages: [
           { role: 'system', content: 'You are a witty GitHub stats analyzer.' },
           { role: 'user', content: prompt }
@@ -139,12 +184,12 @@ Commentate.
   };
 
   try {
-    // Flagship Model Rotation (Top to bottom quality/availability)
+    // Active Groq Free-Tier Model Rotation
     const models = [
       'llama-3.3-70b-versatile',
-      'llama-3.1-70b-versatile',
-      'llama-3.1-8b-instant',
-      'gemma2-9b-it'
+      'meta-llama/llama-4-scout-17b-16e-instruct',
+      'qwen/qwen3-32b',
+      'llama-3.1-8b-instant'
     ];
 
     let response;
@@ -154,44 +199,47 @@ Commentate.
     for (const model of models) {
       response = await callGroq(model);
 
-      // If successful, break rotation
       if (response.ok) {
         success = true;
         break;
       }
 
-      // If we hit a rate limit (429), log and try the next one
       if (response.status === 429) {
         console.warn(`[AI] Model ${model} rate-limited. Trying next in rotation...`);
         lastError = 'Rate limited across all models';
         continue;
       }
 
-      // If it's another error, capture it but keep trying rotation
       const errData = await response.json().catch(() => ({}));
-      lastError = errData.error?.message || 'Unknown model error';
+      lastError = errData.error?.message || `HTTP ${response.status}`;
       console.error(`[AI] Model ${model} failed:`, lastError);
     }
 
     if (!success) {
-      throw new Error(lastError || 'All AI models exhausted or unavailable');
+      console.warn('[AI] Groq models exhausted, using local fallback:', lastError);
+      const message = buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin });
+      return new Response(JSON.stringify({ message, source: 'local' }), {
+        headers: { 'Content-Type': 'application/json' }
+      });
     }
 
     const result = await response.json();
+    const aiMessage = result.choices?.[0]?.message?.content?.trim();
 
-    if (result.error) {
-      throw new Error(result.error.message || 'AI generation failed');
+    if (!aiMessage) {
+      const message = buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin });
+      return new Response(JSON.stringify({ message, source: 'local' }), {
+        headers: { 'Content-Type': 'application/json' }
+      });
     }
 
-    const aiMessage = result.choices[0].message.content;
-
-    return new Response(JSON.stringify({ message: aiMessage }), {
+    return new Response(JSON.stringify({ message: aiMessage, source: 'groq' }), {
       headers: { 'Content-Type': 'application/json' }
     });
   } catch (error) {
-    console.error('AI Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
+    console.error('AI Error, using fallback:', error);
+    const message = buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin });
+    return new Response(JSON.stringify({ message, source: 'local' }), {
       headers: { 'Content-Type': 'application/json' }
     });
   }

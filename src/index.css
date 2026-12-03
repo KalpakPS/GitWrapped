@@ -60,6 +60,20 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   min-height: 100dvh;
   margin: 0;
+  caret-color: var(--theme-primary);
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+::selection {
+  background-color: var(--theme-primary);
+  color: #000000;
 }
 
 .slide-container {
