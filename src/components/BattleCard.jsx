@@ -1,102 +1,158 @@
 import React, { forwardRef } from 'react';
-import { Swords, Trophy, Zap, Shield } from 'lucide-react';
+import { Swords, Trophy } from 'lucide-react';
 import { Github } from './Icons';
 
 /**
- * A match-report style card designed for image export (social sharing).
- * Refined for full stats and clean rectangular export.
+ * Match-report card designed for 2x PNG export via html-to-image.
+ * Uses pure CSS gradients (no external SVG noise URLs) for reliable canvas export.
  */
 const BattleCard = forwardRef(({ user1, user2, data1, data2 }, ref) => {
   const p1 = data1.gamified.powerLevel;
   const p2 = data2.gamified.powerLevel;
-  
-  const StatItem = ({ label, v1, v2 }) => (
-    <div className="flex flex-col items-center">
-      <span className="text-[8px] uppercase tracking-[0.2em] text-white/30 font-bold mb-1">{label}</span>
-      <div className="flex items-center gap-3">
-        <span className={`text-lg font-mono font-bold ${v1 >= v2 ? 'text-primary' : 'text-white/60'}`}>{v1?.toLocaleString()}</span>
-        <span className="text-white/10 text-xs">|</span>
-        <span className={`text-lg font-mono font-bold ${v2 >= v1 ? 'text-primary' : 'text-white/60'}`}>{v2?.toLocaleString()}</span>
-      </div>
-    </div>
-  );
+  const c1 = data1.topRepos?.[0]?.languageColor || '#6366f1';
+  const c2 = data2.topRepos?.[0]?.languageColor || '#38bdf8';
+
+  const stats = [
+    { label: 'Commits', v1: data1.totalCommits, v2: data2.totalCommits },
+    { label: 'Power Score', v1: p1, v2: p2 },
+    { label: 'Pull Requests', v1: data1.totalPRs, v2: data2.totalPRs },
+    { label: 'Code Reviews', v1: data1.totalReviews || 0, v2: data2.totalReviews || 0 },
+    { label: 'Best Streak', v1: data1.longestStreak, v2: data2.longestStreak, suffix: 'd' },
+    { label: 'Repos Touched', v1: data1.totalReposContributedTo, v2: data2.totalReposContributedTo },
+  ];
+
+  const roundsWon1 = stats.filter(s => s.v1 > s.v2).length;
+  const roundsWon2 = stats.filter(s => s.v2 > s.v1).length;
 
   return (
-    <div 
+    <div
       ref={ref}
-      className="w-[800px] h-[600px] bg-black p-10 flex flex-col relative overflow-hidden text-white border-[12px] border-white/5 rounded-[40px]"
+      className="w-[800px] h-[600px] bg-[#07070a] p-9 flex flex-col justify-between relative overflow-hidden text-white border-2 border-white/15 rounded-[36px]"
       style={{
-        background: `radial-gradient(circle at center, #1a1a1a 0%, #000 100%)`
+        background: `radial-gradient(circle at 15% 20%, ${c1}2e 0%, transparent 48%), radial-gradient(circle at 85% 20%, ${c2}2e 0%, transparent 48%), #07070a`
       }}
     >
-      {/* Texture / Branding */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none mix-blend-overlay bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
-      
       {/* Header */}
-      <div className="flex justify-between items-center mb-6 relative z-10">
-        <div className="flex items-center gap-3">
-          <Swords className="w-6 h-6 text-primary" />
-          <span className="font-black italic tracking-widest text-xl uppercase">Code Battle</span>
+      <div className="flex justify-between items-center z-10">
+        <div className="flex items-center gap-2.5">
+          <Swords className="w-5 h-5 text-primary" />
+          <span className="font-bold tracking-tight text-lg">Code Battle</span>
         </div>
-        <div className="bg-white/10 px-4 py-1.5 rounded-full text-[10px] uppercase tracking-[0.3em] font-bold border border-white/10">
-          Official Result Report
-        </div>
-      </div>
-
-      {/* Main Players Area */}
-      <div className="flex items-center justify-between gap-12 relative z-10 mb-4">
-        {/* User 1 Panel */}
-        <div className={`flex-1 flex flex-col items-center gap-3 p-5 rounded-3xl border transition-all ${p1 >= p2 ? 'bg-primary/5 border-primary/40 shadow-[0_0_40px_rgba(99,102,241,0.15)]' : 'bg-white/5 border-white/10'}`}>
-          <div className="relative">
-            <img src={data1.avatarUrl} alt={user1} className="w-20 h-20 rounded-full border-4 border-white/10 shadow-2xl" />
-            {p1 > p2 && <Trophy className="absolute -top-3 -right-3 w-7 h-7 text-yellow-500 drop-shadow-lg" />}
-          </div>
-          <div className="text-center">
-            <h3 className="text-xl font-black truncate max-w-[220px]">@{user1}</h3>
-            <p className="text-[9px] uppercase tracking-widest text-white/40 mt-1 font-bold">{data1.gamified.class}</p>
-          </div>
-          <div className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${p1 >= p2 ? 'bg-primary border-primary text-white' : 'border-white/10 text-white/40'}`}>
-            {data1.gamified.tier}
-          </div>
-        </div>
-
-        {/* VS Indicator */}
-        <div className="flex flex-col items-center">
-           <div className="w-10 h-10 rounded-full border-2 border-white/10 flex items-center justify-center bg-white/5 backdrop-blur-md">
-              <span className="text-[10px] font-black text-white/20 uppercase tracking-tighter">VS</span>
-           </div>
-        </div>
-
-        {/* User 2 Panel */}
-        <div className={`flex-1 flex flex-col items-center gap-3 p-5 rounded-3xl border transition-all ${p2 >= p1 ? 'bg-primary/5 border-primary/40 shadow-[0_0_40px_rgba(99,102,241,0.15)]' : 'bg-white/5 border-white/10'}`}>
-          <div className="relative">
-            <img src={data2.avatarUrl} alt={user2} className="w-20 h-20 rounded-full border-4 border-white/10 shadow-2xl" />
-            {p2 > p1 && <Trophy className="absolute -top-3 -right-3 w-7 h-7 text-yellow-500 drop-shadow-lg" />}
-          </div>
-          <div className="text-center">
-            <h3 className="text-xl font-black truncate max-w-[220px]">@{user2}</h3>
-            <p className="text-[9px] uppercase tracking-widest text-white/40 mt-1 font-bold">{data2.gamified.class}</p>
-          </div>
-          <div className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${p2 >= p1 ? 'bg-primary border-primary text-white' : 'border-white/10 text-white/40'}`}>
-            {data2.gamified.tier}
-          </div>
+        <div className="px-3.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-[0.2em] font-bold border border-white/15 bg-white/[0.06] text-white/75">
+          Last 365 Days · {roundsWon1}–{roundsWon2}
         </div>
       </div>
 
-      {/* Stats Summary Grid (All Stats) */}
-      <div className="flex-1 bg-white/5 rounded-[30px] p-6 border border-white/5 relative z-10 grid grid-cols-3 grid-rows-2 gap-y-6">
-        <StatItem label="Commits" v1={data1.totalCommits} v2={data2.totalCommits} />
-        <StatItem label="Power Level" v1={p1} v2={p2} />
-        <StatItem label="PR Requests" v1={data1.totalPRs} v2={data2.totalPRs} />
-        <StatItem label="Streak" v1={data1.longestStreak} v2={data2.longestStreak} />
-        <StatItem label="Repositories" v1={data1.totalReposContributedTo} v2={data2.totalReposContributedTo} />
-        <StatItem label="Issue Count" v1={data1.totalIssues} v2={data2.totalIssues} />
+      {/* Fighters Row */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 z-10">
+        {/* Player 1 */}
+        <div
+          className={`flex items-center gap-4 p-4 rounded-2xl border ${
+            p1 >= p2 ? 'bg-white/[0.06] border-primary/50' : 'bg-white/[0.03] border-white/10'
+          }`}
+        >
+          <div className="relative shrink-0">
+            <img
+              src={data1.avatarUrl}
+              alt={user1}
+              crossOrigin="anonymous"
+              className="w-16 h-16 rounded-full border-2 border-white/20 object-cover"
+            />
+            {p1 > p2 && (
+              <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg">
+                <Trophy className="w-3.5 h-3.5" />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="text-lg font-bold truncate">@{data1.username}</p>
+            <p className="text-xs text-white/60 truncate">{data1.gamified.class}</p>
+            <span className="inline-block mt-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80">
+              {data1.gamified.tier}
+            </span>
+          </div>
+        </div>
+
+        {/* VS */}
+        <div className="w-11 h-11 rounded-full border border-white/15 bg-white/[0.06] flex items-center justify-center font-mono text-xs font-bold text-white/60">
+          VS
+        </div>
+
+        {/* Player 2 */}
+        <div
+          className={`flex items-center justify-end gap-4 p-4 rounded-2xl border text-right ${
+            p2 >= p1 ? 'bg-white/[0.06] border-primary/50' : 'bg-white/[0.03] border-white/10'
+          }`}
+        >
+          <div className="min-w-0">
+            <p className="text-lg font-bold truncate">@{data2.username}</p>
+            <p className="text-xs text-white/60 truncate">{data2.gamified.class}</p>
+            <span className="inline-block mt-1.5 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80">
+              {data2.gamified.tier}
+            </span>
+          </div>
+          <div className="relative shrink-0">
+            <img
+              src={data2.avatarUrl}
+              alt={user2}
+              crossOrigin="anonymous"
+              className="w-16 h-16 rounded-full border-2 border-white/20 object-cover"
+            />
+            {p2 > p1 && (
+              <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg">
+                <Trophy className="w-3.5 h-3.5" />
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* Footer Branding */}
-      <div className="mt-4 flex items-center justify-center gap-2 opacity-30 relative z-10">
-        <Github className="w-3 h-3" />
-        <span className="text-[9px] uppercase tracking-[0.4em] font-bold">gitwrapped.kalpakps.site</span>
+      {/* Head-to-Head Bars */}
+      <div className="rounded-3xl bg-white/[0.04] border border-white/10 p-6 grid grid-cols-2 gap-x-8 gap-y-4 z-10">
+        {stats.map((s) => {
+          const total = Math.max(1, s.v1 + s.v2);
+          const w1 = Math.round((s.v1 / total) * 100);
+          const w2 = 100 - w1;
+          const suffix = s.suffix || '';
+          return (
+            <div key={s.label} className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-mono tabular-nums">
+                <span className={s.v1 >= s.v2 ? 'text-white font-bold' : 'text-white/45'}>
+                  {s.v1.toLocaleString('en-US')}{suffix}
+                </span>
+                <span className="text-[10px] uppercase tracking-widest text-white/45">
+                  {s.label}
+                </span>
+                <span className={s.v2 >= s.v1 ? 'text-white font-bold' : 'text-white/45'}>
+                  {s.v2.toLocaleString('en-US')}{suffix}
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full overflow-hidden flex gap-0.5 bg-white/10">
+                <div
+                  style={{ width: `${w1}%`, backgroundColor: s.v1 >= s.v2 ? c1 : 'rgba(255,255,255,0.25)' }}
+                  className="h-full rounded-l-full"
+                />
+                <div
+                  style={{ width: `${w2}%`, backgroundColor: s.v2 >= s.v1 ? c2 : 'rgba(255,255,255,0.25)' }}
+                  className="h-full rounded-r-full"
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between text-white/40 z-10">
+        <div className="flex items-center gap-2">
+          <Github className="w-3.5 h-3.5" />
+          <span className="text-[10px] font-mono uppercase tracking-[0.25em] font-bold">
+            gitwrapped.kalpakps.site
+          </span>
+        </div>
+        <span className="text-[10px] font-mono uppercase tracking-widest">
+          {p1 === p2 ? 'Draw' : `Winner: @${p1 > p2 ? data1.username : data2.username}`}
+        </span>
       </div>
     </div>
   );
