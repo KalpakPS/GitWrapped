@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Star, GitFork, Crown, ExternalLink } from 'lucide-react';
+import HoverGlowCard from '../HoverGlowCard';
 
 export default function Slide5Hits({ data }) {
   const topRepos = (data.topRepos || []).slice(0, 3);
@@ -27,19 +28,22 @@ export default function Slide5Hits({ data }) {
 
       <div className="w-full max-w-2xl space-y-3 md:space-y-4 px-2">
         {headliner && (
-          <motion.a
+          <HoverGlowCard
+            as="a"
             href={headliner.url}
             target="_blank"
             rel="noopener noreferrer"
+            glowColor={`${headliner.languageColor || '#6366f1'}38`}
+            maxTilt={5}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="block rounded-3xl border border-white/15 p-5 md:p-7 hover:border-primary/60 transition-colors group relative overflow-hidden"
+            className="block rounded-3xl border border-white/15 p-5 md:p-7 hover:border-primary/60 group"
             style={{
               background: `linear-gradient(135deg, ${headliner.languageColor || '#6366f1'}24 0%, rgba(255,255,255,0.03) 75%)`,
             }}
           >
-            <div className="flex items-start justify-between gap-4">
+            <div className="relative z-10 flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                   <Crown className="w-5 h-5 md:w-6 md:h-6 text-amber-300" />
@@ -58,37 +62,40 @@ export default function Slide5Hits({ data }) {
               <ExternalLink className="w-4 h-4 text-white/35 group-hover:text-white transition-colors shrink-0 mt-1" />
             </div>
 
-            <div className="flex items-center gap-6 mt-5 pt-4 border-t border-white/10">
+            <div className="relative z-10 flex items-center gap-6 mt-5 pt-4 border-t border-white/10">
               <div className="flex items-center gap-2">
                 <Star className="w-4 h-4 text-amber-300 fill-current" />
                 <span className="font-mono font-bold text-white text-base md:text-lg tabular-nums">
-                  {headliner.stars.toLocaleString()}
+                  {headliner.stars.toLocaleString('en-US')}
                 </span>
                 <span className="text-xs text-white/45">stars</span>
               </div>
               <div className="flex items-center gap-2">
                 <GitFork className="w-4 h-4 text-sky-400" />
                 <span className="font-mono font-bold text-white text-base md:text-lg tabular-nums">
-                  {headliner.forks.toLocaleString()}
+                  {headliner.forks.toLocaleString('en-US')}
                 </span>
                 <span className="text-xs text-white/45">forks</span>
               </div>
             </div>
-          </motion.a>
+          </HoverGlowCard>
         )}
 
         {runnersUp.map((repo, idx) => (
-          <motion.a
+          <HoverGlowCard
+            as="a"
             key={repo.name}
             href={repo.url}
             target="_blank"
             rel="noopener noreferrer"
+            glowColor={`${repo.languageColor || '#6366f1'}2e`}
+            maxTilt={4}
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.22 + idx * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 md:px-6 md:py-4 hover:border-white/25 hover:bg-white/[0.06] transition-colors group"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 md:px-6 md:py-4 hover:border-white/25 hover:bg-white/[0.05] group"
           >
-            <div className="flex items-center gap-4 min-w-0">
+            <div className="relative z-10 flex items-center gap-4 min-w-0">
               <span className="text-lg md:text-2xl font-mono font-bold text-white/30 w-7 shrink-0">
                 #{idx + 2}
               </span>
@@ -106,18 +113,18 @@ export default function Slide5Hits({ data }) {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 shrink-0 font-mono text-xs md:text-sm">
+            <div className="relative z-10 flex items-center gap-4 shrink-0 font-mono text-xs md:text-sm">
               <span className="flex items-center gap-1.5 text-white/85 tabular-nums">
                 <Star className="w-3.5 h-3.5 text-amber-300 fill-current" />
-                {repo.stars.toLocaleString()}
+                {repo.stars.toLocaleString('en-US')}
               </span>
               <span className="hidden sm:flex items-center gap-1.5 text-white/55 tabular-nums">
                 <GitFork className="w-3.5 h-3.5 text-sky-400" />
-                {repo.forks.toLocaleString()}
+                {repo.forks.toLocaleString('en-US')}
               </span>
               <ExternalLink className="w-3.5 h-3.5 text-white/25 group-hover:text-white/75 transition-colors" />
             </div>
-          </motion.a>
+          </HoverGlowCard>
         ))}
       </div>
     </div>

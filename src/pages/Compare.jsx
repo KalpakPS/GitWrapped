@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import AnimatedNumber from '../components/AnimatedNumber';
 import BattleCard from '../components/BattleCard';
+import HoverGlowCard from '../components/HoverGlowCard';
 import { toPng } from 'html-to-image';
 
 const getBattleCacheKey = (u1, u2) =>
@@ -440,17 +441,19 @@ export default function Compare() {
         <section className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
             {/* Player 1 */}
-            <motion.div
+            <HoverGlowCard
+              glowColor={`${c1}35`}
+              maxTilt={5}
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-3xl border p-6 flex items-center gap-4 relative overflow-hidden"
+              className="rounded-3xl border p-6 flex items-center gap-4"
               style={{
                 borderColor: p1 >= p2 ? `${c1}77` : 'rgba(255,255,255,0.1)',
                 background: `radial-gradient(circle at 15% 20%, ${c1}22 0%, transparent 65%), rgba(255,255,255,0.03)`
               }}
             >
-              <div className="relative shrink-0">
+              <div className="relative z-10 shrink-0">
                 <img
                   src={data1.avatarUrl}
                   alt={user1}
@@ -462,7 +465,7 @@ export default function Compare() {
                   </div>
                 )}
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg md:text-xl font-bold truncate">@{data1.username}</h2>
                   <button
@@ -478,7 +481,7 @@ export default function Compare() {
                   <AnimatedNumber value={p1} duration={1.1} /> <span className="text-xs font-normal text-white/45">PTS</span>
                 </p>
               </div>
-            </motion.div>
+            </HoverGlowCard>
 
             {/* Center Scoreboard */}
             <div className="flex md:flex-col items-center justify-center gap-1.5 px-3 py-2">
@@ -491,17 +494,19 @@ export default function Compare() {
             </div>
 
             {/* Player 2 */}
-            <motion.div
+            <HoverGlowCard
+              glowColor={`${c2}35`}
+              maxTilt={5}
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-3xl border p-6 flex items-center md:flex-row-reverse gap-4 md:text-right relative overflow-hidden"
+              className="rounded-3xl border p-6 flex items-center md:flex-row-reverse gap-4 md:text-right"
               style={{
                 borderColor: p2 >= p1 ? `${c2}77` : 'rgba(255,255,255,0.1)',
                 background: `radial-gradient(circle at 85% 20%, ${c2}22 0%, transparent 65%), rgba(255,255,255,0.03)`
               }}
             >
-              <div className="relative shrink-0">
+              <div className="relative z-10 shrink-0">
                 <img
                   src={data2.avatarUrl}
                   alt={user2}
@@ -513,7 +518,7 @@ export default function Compare() {
                   </div>
                 )}
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex items-center md:justify-end gap-2">
                   <h2 className="text-lg md:text-xl font-bold truncate">@{data2.username}</h2>
                   <button
@@ -529,7 +534,7 @@ export default function Compare() {
                   <AnimatedNumber value={p2} duration={1.1} /> <span className="text-xs font-normal text-white/45">PTS</span>
                 </p>
               </div>
-            </motion.div>
+            </HoverGlowCard>
           </div>
 
           {/* Overall Power Tug-of-War */}
@@ -639,13 +644,19 @@ export default function Compare() {
           {/* Sized preview wrapper */}
           <div className="w-[320px] h-[240px] sm:w-[520px] sm:h-[390px] md:w-[680px] md:h-[510px] lg:w-[800px] lg:h-[600px] flex items-center justify-center">
             <div className="scale-[0.4] sm:scale-[0.65] md:scale-[0.85] lg:scale-100 origin-center">
-              <BattleCard
-                ref={cardRef}
-                user1={user1}
-                user2={user2}
-                data1={data1}
-                data2={data2}
-              />
+              <HoverGlowCard
+                glowColor={`${p1 >= p2 ? c1 : c2}30`}
+                maxTilt={5}
+                className="rounded-[36px]"
+              >
+                <BattleCard
+                  ref={cardRef}
+                  user1={user1}
+                  user2={user2}
+                  data1={data1}
+                  data2={data2}
+                />
+              </HoverGlowCard>
             </div>
           </div>
 

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, CalendarDays, Zap } from 'lucide-react';
 import AnimatedNumber from '../AnimatedNumber';
+import HoverGlowCard from '../HoverGlowCard';
 
 export default function SlidePeakMoment({ data }) {
   const {
@@ -87,36 +88,40 @@ export default function SlidePeakMoment({ data }) {
 
       <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Peak Month Highlight */}
-        <motion.div
+        <HoverGlowCard
+          glowColor="rgba(99, 102, 241, 0.25)"
+          maxTilt={5}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25, duration: 0.5 }}
           className="rounded-2xl border border-white/15 bg-white/[0.04] p-6 text-left flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between text-white/50">
+          <div className="relative z-10 flex items-center justify-between text-white/50">
             <span className="text-xs font-mono uppercase tracking-widest">Busiest Month</span>
             <CalendarDays className="w-5 h-5 text-primary" />
           </div>
-          <div className="mt-5">
+          <div className="relative z-10 mt-5">
             <p className="text-3xl md:text-4xl font-bold text-white">{peakMonthName}</p>
             <p className="text-sm text-white/55 font-mono tabular-nums mt-1">
               <AnimatedNumber value={peakMonthCount} duration={1} /> contributions
             </p>
           </div>
-        </motion.div>
+        </HoverGlowCard>
 
         {/* Single Day Record */}
-        <motion.div
+        <HoverGlowCard
+          glowColor="rgba(250, 204, 21, 0.22)"
+          maxTilt={5}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4, duration: 0.5 }}
           className="rounded-2xl border border-white/15 bg-white/[0.04] p-6 text-left flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between text-white/50">
+          <div className="relative z-10 flex items-center justify-between text-white/50">
             <span className="text-xs font-mono uppercase tracking-widest">Single-Day Record</span>
             <Zap className="w-5 h-5 text-yellow-400" />
           </div>
-          <div className="mt-5">
+          <div className="relative z-10 mt-5">
             <p className="text-3xl md:text-4xl font-bold font-mono tabular-nums text-white">
               <AnimatedNumber value={bestDayCount} duration={1} /> commits
             </p>
@@ -124,7 +129,7 @@ export default function SlidePeakMoment({ data }) {
               Locked in on {bestDayDate}
             </p>
           </div>
-        </motion.div>
+        </HoverGlowCard>
       </div>
 
       {/* Weekday vs Weekend Split */}

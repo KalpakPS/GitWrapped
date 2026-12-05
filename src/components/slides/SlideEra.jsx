@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { GitBranch, Users, Clock } from 'lucide-react';
 import AnimatedNumber from '../AnimatedNumber';
+import HoverGlowCard from '../HoverGlowCard';
 
 export default function SlideEra({ data }) {
   const { yearsOnGithub, joinedYear } = useMemo(() => {
@@ -39,13 +40,15 @@ export default function SlideEra({ data }) {
         </p>
       </motion.div>
 
-      <motion.div
+      <HoverGlowCard
+        glowColor="rgba(99, 102, 241, 0.22)"
+        maxTilt={4}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.3, duration: 0.55 }}
         className="w-full max-w-2xl rounded-3xl border border-white/15 bg-white/[0.04] divide-y sm:divide-y-0 sm:divide-x divide-white/10 grid grid-cols-1 sm:grid-cols-3"
       >
-        <div className="p-6 md:p-8 flex flex-col items-center text-center">
+        <div className="relative z-10 p-6 md:p-8 flex flex-col items-center text-center">
           <GitBranch className="w-5 h-5 text-primary mb-3" />
           <div className="text-3xl md:text-5xl font-bold font-mono tabular-nums text-white">
             <AnimatedNumber value={data.totalReposContributedTo || data.topRepos?.length || 0} duration={1} />
@@ -53,7 +56,7 @@ export default function SlideEra({ data }) {
           <span className="text-xs text-white/50 mt-1.5">Repos Touched</span>
         </div>
 
-        <div className="p-6 md:p-8 flex flex-col items-center text-center">
+        <div className="relative z-10 p-6 md:p-8 flex flex-col items-center text-center">
           <Users className="w-5 h-5 text-sky-400 mb-3" />
           <div className="text-3xl md:text-5xl font-bold font-mono tabular-nums text-white">
             <AnimatedNumber value={data.followers || 0} duration={1} />
@@ -61,7 +64,7 @@ export default function SlideEra({ data }) {
           <span className="text-xs text-white/50 mt-1.5">Followers</span>
         </div>
 
-        <div className="p-6 md:p-8 flex flex-col items-center text-center">
+        <div className="relative z-10 p-6 md:p-8 flex flex-col items-center text-center">
           <span className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-3">
             Best Streak
           </span>
@@ -71,7 +74,7 @@ export default function SlideEra({ data }) {
           </div>
           <span className="text-xs text-white/50 mt-1.5">Unbroken Days</span>
         </div>
-      </motion.div>
+      </HoverGlowCard>
 
       <motion.p
         initial={{ opacity: 0 }}

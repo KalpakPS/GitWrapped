@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import DeveloperCard from '../DeveloperCard';
+import HoverGlowCard from '../HoverGlowCard';
 import {
   Download,
   Share2,
@@ -199,14 +200,20 @@ export default function Slide7Identity({ data }) {
           {/* Sized container so scaled 400x600 card never causes awkward negative margins */}
           <div className="relative w-[220px] h-[330px] sm:w-[260px] sm:h-[390px] lg:w-[336px] lg:h-[504px] flex items-center justify-center">
             <div className="scale-[0.55] sm:scale-[0.65] lg:scale-[0.84] origin-center">
-              <DeveloperCard
-                data={data}
-                variant={variant}
-                theme="aura"
-                aiQuote={verdictQuote}
-                aiMode={verdictMode}
-                ref={cardRef}
-              />
+              <HoverGlowCard
+                glowColor={`${data.topRepos?.[0]?.languageColor || '#6366f1'}33`}
+                maxTilt={7}
+                className="rounded-[32px]"
+              >
+                <DeveloperCard
+                  data={data}
+                  variant={variant}
+                  theme="aura"
+                  aiQuote={verdictQuote}
+                  aiMode={verdictMode}
+                  ref={cardRef}
+                />
+              </HoverGlowCard>
             </div>
             {variant === 'verdict' && loadingVerdict && (
               <div className="absolute inset-0 bg-black/50 backdrop-blur-xs rounded-3xl flex items-center justify-center">

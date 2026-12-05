@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, Trophy, Calendar } from 'lucide-react';
+import HoverGlowCard from '../HoverGlowCard';
 
 export default function Slide4Heatmap({ data }) {
   const { contributionCalendar, longestStreak, totalCommits } = data;
@@ -127,33 +128,41 @@ export default function Slide4Heatmap({ data }) {
         transition={{ delay: 1.5 }}
         className="grid grid-cols-2 gap-4 md:gap-8 w-full max-w-2xl px-4"
       >
-        <div className="glass p-4 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-6 text-center md:text-left relative overflow-hidden group">
+        <HoverGlowCard
+          glowColor="rgba(99, 102, 241, 0.25)"
+          maxTilt={5}
+          className="glass p-4 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-6 text-center md:text-left group"
+        >
           <div className="absolute top-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-opacity">
             <Flame className="w-12 h-12 md:w-24 md:h-24 text-primary fill-current" />
           </div>
-          <div className="w-10 h-10 md:w-16 md:h-16 rounded-xl bg-primary/10 flex items-center justify-center p-2 shrink-0">
+          <div className="relative z-10 w-10 h-10 md:w-16 md:h-16 rounded-xl bg-primary/10 flex items-center justify-center p-2 shrink-0">
             <Flame className="w-5 h-5 md:w-8 md:h-8 text-primary fill-current" />
           </div>
-          <div className="flex flex-col h-full overflow-hidden">
+          <div className="relative z-10 flex flex-col h-full overflow-hidden">
             <h3 className="text-white/40 uppercase tracking-widest text-[8px] md:text-xs font-semibold min-h-[24px] flex items-center justify-center md:justify-start">Longest Streak</h3>
             <p className="text-xl md:text-4xl font-bold text-white leading-none my-1">{longestStreak}</p>
             <span className="text-[10px] md:text-sm text-white/40 min-h-[32px] flex items-start justify-center md:justify-start">Consecutive Days</span>
           </div>
-        </div>
+        </HoverGlowCard>
 
-        <div className="glass p-4 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-6 text-center md:text-left relative overflow-hidden group">
+        <HoverGlowCard
+          glowColor="rgba(99, 102, 241, 0.25)"
+          maxTilt={5}
+          className="glass p-4 md:p-8 rounded-2xl md:rounded-3xl border border-white/10 flex flex-col md:flex-row items-center md:items-start gap-3 md:gap-6 text-center md:text-left group"
+        >
           <div className="absolute top-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-opacity">
             <Trophy className="w-12 h-12 md:w-24 md:h-24 text-primary fill-current" />
           </div>
-          <div className="w-10 h-10 md:w-16 md:h-16 rounded-xl bg-primary/10 flex items-center justify-center p-2 shrink-0">
+          <div className="relative z-10 w-10 h-10 md:w-16 md:h-16 rounded-xl bg-primary/10 flex items-center justify-center p-2 shrink-0">
             <Calendar className="w-5 h-5 md:w-8 md:h-8 text-primary" />
           </div>
-          <div className="flex flex-col h-full overflow-hidden">
+          <div className="relative z-10 flex flex-col h-full overflow-hidden">
             <h3 className="text-white/40 uppercase tracking-widest text-[8px] md:text-xs font-semibold min-h-[24px] flex items-center justify-center md:justify-start">Active Days</h3>
             <p className="text-xl md:text-4xl font-bold text-white leading-none my-1">{contributionCalendar.filter(d => d.count > 0).length}</p>
             <span className="text-[10px] md:text-sm text-white/40 min-h-[32px] flex items-start justify-center md:justify-start">Out of 365</span>
           </div>
-        </div>
+        </HoverGlowCard>
       </motion.div>
     </div>
   );

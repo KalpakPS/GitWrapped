@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Plus, Minus, MessageSquareCode, Terminal } from 'lucide-react';
 import AnimatedNumber from '../AnimatedNumber';
+import HoverGlowCard from '../HoverGlowCard';
 
 export default function SlideCommitCraft({ data }) {
   const added = data.linesAdded || 0;
@@ -42,13 +43,15 @@ export default function SlideCommitCraft({ data }) {
       </motion.div>
 
       {/* Diff Balance Card */}
-      <motion.div
+      <HoverGlowCard
+        glowColor="rgba(52, 211, 153, 0.2)"
+        maxTilt={4}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.18, duration: 0.5 }}
         className="w-full max-w-2xl rounded-3xl border border-white/15 bg-white/[0.04] p-5 md:p-7 space-y-4"
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="relative z-10 grid grid-cols-2 gap-4">
           <div className="text-left">
             <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-400">
               <Plus className="w-3.5 h-3.5" />
@@ -70,7 +73,7 @@ export default function SlideCommitCraft({ data }) {
           </div>
         </div>
 
-        <div className="h-3 w-full rounded-full overflow-hidden flex bg-white/10">
+        <div className="relative z-10 h-3 w-full rounded-full overflow-hidden flex bg-white/10">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${addedPct}%` }}
@@ -84,7 +87,7 @@ export default function SlideCommitCraft({ data }) {
             className="h-full bg-rose-400"
           />
         </div>
-      </motion.div>
+      </HoverGlowCard>
 
       {/* Commit Message Style */}
       <motion.div
@@ -93,37 +96,49 @@ export default function SlideCommitCraft({ data }) {
         transition={{ delay: 0.35, duration: 0.5 }}
         className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-3 gap-3"
       >
-        <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 text-left">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/45">
+        <HoverGlowCard
+          glowColor="rgba(99, 102, 241, 0.22)"
+          maxTilt={5}
+          className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 text-left"
+        >
+          <div className="relative z-10 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/45">
             <Terminal className="w-3.5 h-3.5 text-primary" />
             <span>Conventional</span>
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-white mt-1.5">
+          <p className="relative z-10 text-2xl font-bold font-mono tabular-nums text-white mt-1.5">
             {style.conventionalPct ?? 0}%
           </p>
-          <p className="text-xs text-white/50 mt-0.5">feat: / fix: / chore:</p>
-        </div>
+          <p className="relative z-10 text-xs text-white/50 mt-0.5">feat: / fix: / chore:</p>
+        </HoverGlowCard>
 
-        <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 text-left">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/45">
+        <HoverGlowCard
+          glowColor="rgba(56, 189, 248, 0.22)"
+          maxTilt={5}
+          className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 text-left"
+        >
+          <div className="relative z-10 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/45">
             <MessageSquareCode className="w-3.5 h-3.5 text-sky-400" />
             <span>Top Word</span>
           </div>
-          <p className="text-2xl font-bold font-mono text-white mt-1.5 truncate">
+          <p className="relative z-10 text-2xl font-bold font-mono text-white mt-1.5 truncate">
             {style.topWord ? `"${style.topWord}"` : 'N/A'}
           </p>
-          <p className="text-xs text-white/50 mt-0.5">Most used in commits</p>
-        </div>
+          <p className="relative z-10 text-xs text-white/50 mt-0.5">Most used in commits</p>
+        </HoverGlowCard>
 
-        <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 text-left">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/45">
+        <HoverGlowCard
+          glowColor="rgba(255, 255, 255, 0.14)"
+          maxTilt={5}
+          className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 text-left"
+        >
+          <div className="relative z-10 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/45">
             <span>Shortest Commit</span>
           </div>
-          <p className="text-base md:text-lg font-bold font-mono text-white mt-2 truncate" title={style.shortestMessage || ''}>
+          <p className="relative z-10 text-base md:text-lg font-bold font-mono text-white mt-2 truncate" title={style.shortestMessage || ''}>
             {style.shortestMessage ? `"${style.shortestMessage}"` : 'N/A'}
           </p>
-          <p className="text-xs text-white/50 mt-1">Short and to the point</p>
-        </div>
+          <p className="relative z-10 text-xs text-white/50 mt-1">Short and to the point</p>
+        </HoverGlowCard>
       </motion.div>
     </div>
   );
