@@ -79,7 +79,7 @@ export default function SlideEra({ data }) {
         transition={{ delay: 0.75 }}
         className="text-sm md:text-base text-white/55 font-mono"
       >
-        Next up — your shareable 365-day identity card.
+        Next up: your shareable 365-day identity card.
       </motion.p>
     </div>
   );

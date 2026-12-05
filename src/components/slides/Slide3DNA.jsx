@@ -49,8 +49,8 @@ export default function Slide3DNA({ data }) {
             'Which language powered most of your repositories over the last 365 days?'
           ) : canQuiz ? (
             isCorrect
-              ? `Spot on — ${topLanguage} accounted for ${languages[0]?.pct}% of your stack.`
-              : `Plot twist — ${topLanguage} led your stack at ${languages[0]?.pct}% (you picked ${guess}).`
+              ? `Spot on: ${topLanguage} accounted for ${languages[0]?.pct}% of your stack.`
+              : `Plot twist: ${topLanguage} led your stack at ${languages[0]?.pct}% (you picked ${guess}).`
           ) : (
             `${topLanguage} was your go-to language across your repositories.`
           )}

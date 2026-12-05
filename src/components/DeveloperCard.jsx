@@ -282,7 +282,7 @@ const DeveloperCard = forwardRef(({
             </div>
 
             <blockquote className="text-lg leading-relaxed font-medium text-white/95">
-              “{aiQuote || `${data.totalCommits.toLocaleString()} commits and a ${data.longestStreak}-day streak—generate your AI ${aiMode} to stamp your verdict here.`}”
+              “{aiQuote || `${data.totalCommits.toLocaleString()} commits and a ${data.longestStreak}-day streak. Generate your AI ${aiMode} to stamp your verdict here.`}”
             </blockquote>
 
             <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/55">

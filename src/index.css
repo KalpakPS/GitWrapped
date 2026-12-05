@@ -77,8 +77,13 @@ h1, h2, h3, .font-display {
 }
 
 .slide-container {
-  @apply flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-2 sm:p-4 md:p-8;
+  @apply flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-3 sm:p-4 md:p-8 overflow-y-auto;
   max-height: 100dvh;
+  scrollbar-width: none;
+}
+
+.slide-container::-webkit-scrollbar {
+  display: none;
 }
 
 .wrapped-bg {

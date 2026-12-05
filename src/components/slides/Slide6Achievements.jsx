@@ -76,7 +76,7 @@ export default function Slide6Achievements({ data }) {
   const spotlightTheme = spotlight ? (RARITY_THEME[spotlight.rarity] || RARITY_THEME.common) : RARITY_THEME.common;
 
   return (
-    <div className="slide-container space-y-5 md:space-y-7 overflow-y-auto py-4">
+    <div className="slide-container space-y-5 md:space-y-7 justify-start md:justify-center overflow-y-auto py-4">
       <motion.div
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -157,7 +157,7 @@ export default function Slide6Achievements({ data }) {
 
         {!spotlight && (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-8 text-center text-white/55 text-sm">
-            No milestones unlocked yet—your next commit starts the streak.
+            No milestones unlocked yet. Your next commit starts the streak.
           </div>
         )}
       </div>

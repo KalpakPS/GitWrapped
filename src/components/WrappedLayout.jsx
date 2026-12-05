@@ -17,8 +17,7 @@ import { audioEngine, TRACKS } from '../lib/audio';
 
 const NUDGE_DELAY_MS = 10000;
 
-export default function WrappedLayout({ children, onExit, user }) {
-  const [hasStarted, setHasStarted] = useState(false);
+export default function WrappedLayout({ children, onExit }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [nudgeNext, setNudgeNext] = useState(false);
   const [audioState, setAudioState] = useState(() => audioEngine.getState());
@@ -30,7 +29,31 @@ export default function WrappedLayout({ children, onExit, user }) {
 
   useEffect(() => {
     const unsubscribe = audioEngine.subscribe(setAudioState);
+
+    // Attempt immediate playback; if browser blocks autoplay, unlock on first user interaction
+    let unlocked = false;
+    const unlockOnGesture = () => {
+      if (unlocked) return;
+      unlocked = true;
+      if (!audioEngine.isPlaying) {
+        audioEngine.start(0);
+      }
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+
+    audioEngine.start(0).then(() => {
+      if (!audioEngine.isPlaying) {
+        window.addEventListener('pointerdown', unlockOnGesture, { once: true });
+        window.addEventListener('keydown', unlockOnGesture, { once: true });
+      } else {
+        unlocked = true;
+      }
+    });
+
     return () => {
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
       unsubscribe();
       audioEngine.destroy();
     };
@@ -55,36 +78,20 @@ export default function WrappedLayout({ children, onExit, user }) {
     setNudgeNext(false);
   };
 
-  // No autoplay by default; highlight the Next button if user stays on a slide for 10s
+  // Highlight the Next button if user stays on a non-final slide for 10s
   useEffect(() => {
-    if (!hasStarted || isFinalSlide) return;
+    if (isFinalSlide) return;
 
     const timer = setTimeout(() => {
       setNudgeNext(true);
     }, NUDGE_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [hasStarted, currentSlide, isFinalSlide]);
-
-  const handleStart = useCallback((muted = false) => {
-    setHasStarted(true);
-    setNudgeNext(false);
-    if (muted && !audioEngine.isMuted) {
-      audioEngine.toggleMute();
-    }
-    audioEngine.start(0);
-  }, []);
+  }, [currentSlide, isFinalSlide]);
 
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (!hasStarted) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleStart(false);
-        }
-        return;
-      }
       if (e.key === 'ArrowRight' || e.key === ' ') {
         e.preventDefault();
         nextSlide();
@@ -96,7 +103,7 @@ export default function WrappedLayout({ children, onExit, user }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hasStarted, handleStart, nextSlide, prevSlide, onExit]);
+  }, [nextSlide, prevSlide, onExit]);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
@@ -111,69 +118,6 @@ export default function WrappedLayout({ children, onExit, user }) {
     }
     touchStartX.current = null;
   };
-
-  if (!hasStarted) {
-    return (
-      <div className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-6 text-white select-none">
-        <div className="wrapped-bg" />
-        <button
-          onClick={onExit}
-          aria-label="Exit Wrapped"
-          className="absolute top-5 right-5 text-white/40 hover:text-white transition-colors p-3 cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-md w-full text-center flex flex-col items-center gap-6"
-        >
-          {user?.avatarUrl && (
-            <div className="relative">
-              <div className="absolute -inset-2 rounded-full bg-primary/30 blur-xl" />
-              <img
-                src={user.avatarUrl}
-                alt={user.username}
-                className="relative w-24 h-24 rounded-full border-2 border-white/25 object-cover shadow-2xl"
-              />
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary">
-              @{user?.username || 'developer'} · Last 365 Days
-            </p>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight">
-              Your 365-Day Recap is Ready
-            </h1>
-            <p className="text-white/60 text-sm md:text-base max-w-sm mx-auto">
-              Turn up your volume for the soundtrack, and move through slides at your own pace.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center gap-3 w-full max-w-xs mt-2">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => handleStart(false)}
-              className="w-full py-4 px-6 rounded-2xl bg-white text-black font-bold text-base flex items-center justify-center gap-2.5 shadow-xl cursor-pointer hover:bg-white/90 transition-colors"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              Unwrap with Sound
-            </motion.button>
-            <button
-              onClick={() => handleStart(true)}
-              className="text-xs text-white/45 hover:text-white/80 transition-colors py-2 cursor-pointer"
-            >
-              Continue muted
-            </button>
-          </div>
-        </motion.div>
-      </div>
-    );
-  }
 
   return (
     <div

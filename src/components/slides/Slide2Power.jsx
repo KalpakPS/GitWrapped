@@ -18,11 +18,11 @@ const CLASS_DESCRIPTIONS = {
   'Early Bird': 'Shipping clean code before the rest of the team wakes up.',
   'Midday Maverick': 'Peak focus right in the middle of the daily grind.',
   'The Socialite': 'Reviewing, merging, and keeping the whole team moving.',
-  'The Machine': 'Relentless daily momentum—you barely missed a beat.',
+  'The Machine': 'Relentless daily momentum. You barely missed a beat.',
   'The Grinder': 'Long streaks, steady output, zero excuses.',
   'The Architect': 'Building flagship repositories people actually star.',
   'The Sprinter': 'Massive bursts of shipping when inspiration strikes.',
-  'The Polyglot': 'Fluent across stacks—no single language holds you back.',
+  'The Polyglot': 'Fluent across stacks, with no single language holding you back.',
   'The Developer': 'Balanced, dependable, and always ready to ship.',
 };
 

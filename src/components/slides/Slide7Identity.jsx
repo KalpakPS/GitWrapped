@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import DeveloperCard from '../DeveloperCard';
-import { CARD_THEMES } from '../../lib/cardThemes';
 import {
   Download,
   Share2,
@@ -26,7 +25,6 @@ const CARD_VARIANTS = [
 export default function Slide7Identity({ data }) {
   const cardRef = useRef(null);
   const [variantIdx, setVariantIdx] = useState(0);
-  const [theme, setTheme] = useState('aura');
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [aiModal, setAiModal] = useState({ isOpen: false, mode: 'roast' });
@@ -74,8 +72,7 @@ export default function Slide7Identity({ data }) {
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'download_card', {
         'username': data.username,
-        'variant': variant,
-        'theme': theme
+        'variant': variant
       });
     }
 
@@ -146,7 +143,7 @@ export default function Slide7Identity({ data }) {
   };
 
   return (
-    <div className="slide-container !flex-col lg:!flex-row items-center justify-center gap-4 lg:gap-14 px-4 md:px-10 py-3 overflow-y-auto lg:overflow-hidden">
+    <div className="slide-container !flex-col lg:!flex-row items-center justify-start lg:justify-center gap-4 lg:gap-14 px-4 md:px-10 py-4 overflow-y-auto lg:overflow-hidden">
       <AIModal
         isOpen={aiModal.isOpen}
         mode={aiModal.mode}
@@ -177,7 +174,7 @@ export default function Slide7Identity({ data }) {
               <DeveloperCard
                 data={data}
                 variant={variant}
-                theme={theme}
+                theme="aura"
                 aiQuote={verdictQuote}
                 aiMode={verdictMode}
                 ref={cardRef}
@@ -224,33 +221,8 @@ export default function Slide7Identity({ data }) {
             Save Your 365-Day Card
           </h2>
           <p className="text-white/55 text-xs md:text-sm">
-            Pick a card style and theme, or generate your AI Roast &amp; Hype.
+            Pick a card style, download it as a PNG, or generate your AI Roast &amp; Hype.
           </p>
-        </div>
-
-        {/* Theme Swatches */}
-        <div className="flex items-center flex-wrap justify-center lg:justify-start gap-2">
-          {Object.values(CARD_THEMES).map((t) => {
-            const active = theme === t.id;
-            const swatchColor = t.accent(data.topRepos?.[0]?.languageColor);
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTheme(t.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border flex items-center gap-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-white/50 bg-white/15 text-white'
-                    : 'border-white/10 bg-white/[0.04] text-white/60 hover:text-white'
-                }`}
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: swatchColor }}
-                />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
         </div>
 
         {/* Primary Export Actions */}
