@@ -1,12 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swords, X, Zap, Star, LogOut, ChevronRight } from 'lucide-react';
 import { Github } from '../components/Icons';
 import packageJson from '../../package.json';
 import PatchNotesModal from '../components/PatchNotesModal';
+import { usePageMeta } from '../lib/seo';
 
 export default function Home() {
+  usePageMeta({
+    title: 'GitWrapped — Free GitHub Wrapped & Year in Code Visualizer',
+    description:
+      'Get your free GitHub Wrapped with GitWrapped. Visualize your last 365 days of commits, languages, streaks, developer class, AI roast, and 1v1 Code Battles.',
+    path: '/',
+  });
   const [username, setUsername] = useState('');
   const [user, setUser] = useState(null); // { loggedIn: boolean, user: string }
   const [isBattleModalOpen, setIsBattleModalOpen] = useState(false);
@@ -165,12 +172,12 @@ export default function Home() {
         </motion.div>
 
         <h1 className="text-3xl sm:text-6xl md:text-8xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-white to-white/50 mb-4 tracking-tight leading-tight md:leading-none">
-          Your <span className="text-primary italic">365 Days</span> in Code.
+          Your <span className="text-primary italic">GitHub Wrapped</span>, Live.
         </h1>
-        <p className="text-primary uppercase tracking-[0.4em] font-black text-[10px] md:text-xs mb-8 opacity-80">Rolling Yearly Statistics</p>
+        <p className="text-primary uppercase tracking-[0.4em] font-black text-[10px] md:text-xs mb-8 opacity-80">GitWrapped • Rolling 365-Day Statistics</p>
         
         <p className="text-base md:text-xl text-white/60 mb-8 md:mb-12 max-w-2xl mx-auto px-2 text-center">
-           Analyze your last 365 days of activity, celebrate your growth, and unwrap your true developer potential.
+           Analyze your last 365 days on GitHub with GitWrapped. Discover your developer identity, top languages, streaks, AI roast, and 1v1 Code Battles.
         </p>
 
 
@@ -329,43 +336,111 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Featured SEO Content */}
-      <section className="mt-24 mb-16 max-w-5xl w-full px-6 z-10">
+      {/* Featured SEO & AEO Content */}
+      <section aria-labelledby="features-heading" className="mt-24 mb-12 max-w-5xl w-full px-6 z-10">
+        <h2 id="features-heading" className="text-center text-2xl md:text-3xl font-bold mb-8 text-white">
+          A Live <span className="text-primary">GitHub Wrapped</span> Experience
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <h2 className="text-primary font-bold mb-3 uppercase tracking-wider text-xs">Unlock Identity</h2>
+            <p className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">Unlock Identity</p>
             <h3 className="text-xl font-bold mb-3">What is GitWrapped?</h3>
-            <p className="text-sm text-white/50 leading-relaxed">
-              GitWrapped (also known as <span className="text-white">GitHub Wrapped</span>) is a rolling 365-day review of your coding journey. We analyze your contributions, stars, and languages to find your developer identity.
+            <p className="text-sm text-white/60 leading-relaxed">
+              GitWrapped (a rolling <span className="text-white">GitHub Wrapped</span>) turns your last 365 days of commits, pull requests, stars, and repositories into an interactive year-in-code story and shareable developer card.
             </p>
           </div>
           <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <h2 className="text-primary font-bold mb-3 uppercase tracking-wider text-xs">Interactive Stats</h2>
+            <p className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">Interactive Stats</p>
             <h3 className="text-xl font-bold mb-3">Visualize Growth</h3>
-            <p className="text-sm text-white/50 leading-relaxed">
-              Discover your developer class, unlock achievements, and see your language distribution over the last 365 days. Your growth is analyzed to generate a personalized power level.
+            <p className="text-sm text-white/60 leading-relaxed">
+              Discover your developer class, coding era, contribution heatmap, language DNA, and unlockable achievements—plus an optional AI roast or hype summary of your year.
             </p>
           </div>
           <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <h2 className="text-primary font-bold mb-3 uppercase tracking-wider text-xs">Play & Compare</h2>
-            <h3 className="text-xl font-bold mb-3">Code Battles</h3>
-            <p className="text-sm text-white/50 leading-relaxed">
-              Compare your yearly stats with friends in a head-to-head Code Battle. See who had the most commits, stars, and PRs in the last 365 days on <span className="text-white">GitHub</span>.
+            <p className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">Play & Compare</p>
+            <h3 className="text-xl font-bold mb-3">1v1 Code Battles</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              Challenge any developer in a head-to-head <Link to="/battle" className="text-primary hover:underline">GitHub Code Battle</Link> to compare commits, stars, PRs, streaks, and power level over the last 365 days.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Hidden SEO Content for Crawlers */}
-      <section className="sr-only">
-        <h2>GitHub Wrapped 2026 & 2025</h2>
-        <p>
-          GitWrapped is the ultimate GitHub stats visualizer. Whether it's GitHub Wrapped 2026 or 2025, you can get a live look at your coding trends.
-        </p>
+      {/* How It Works */}
+      <section aria-labelledby="how-it-works-heading" className="my-12 max-w-5xl w-full px-6 z-10">
+        <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-sm">
+          <h2 id="how-it-works-heading" className="text-2xl font-bold mb-6 text-white">
+            How to Get Your GitHub Wrapped in 3 Steps
+          </h2>
+          <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-white/65">
+            <li className="space-y-2">
+              <span className="inline-block text-xs font-mono uppercase tracking-widest text-primary font-bold">Step 01</span>
+              <h3 className="text-base font-bold text-white">Enter Your GitHub Username</h3>
+              <p className="leading-relaxed">Type any public GitHub handle above—no sign-up required. Want private repo counts included? Use read-only GitHub OAuth.</p>
+            </li>
+            <li className="space-y-2">
+              <span className="inline-block text-xs font-mono uppercase tracking-widest text-primary font-bold">Step 02</span>
+              <h3 className="text-base font-bold text-white">Explore Your 365-Day Story</h3>
+              <p className="leading-relaxed">Swipe through 11 interactive slides covering your contribution heatmap, top languages, peak coding day, and developer class.</p>
+            </li>
+            <li className="space-y-2">
+              <span className="inline-block text-xs font-mono uppercase tracking-widest text-primary font-bold">Step 03</span>
+              <h3 className="text-base font-bold text-white">Share or Battle a Friend</h3>
+              <p className="leading-relaxed">Export your holographic Developer Card as PNG, generate an AI roast, or start a 1v1 Code Battle.</p>
+            </li>
+          </ol>
+          <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap gap-4 text-xs">
+            <Link to="/github-wrapped" className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium">
+              Read the GitHub Wrapped 2026 Guide <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link to="/battle" className="inline-flex items-center gap-1.5 text-white/80 hover:text-primary transition-colors font-medium">
+              Launch a 1v1 Code Battle <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
       </section>
 
-      <footer className="mt-auto py-8 text-white/10 text-[10px] z-10 font-medium tracking-widest uppercase">
-        Inspired by Spotify Wrapped • GitWrapped
+      {/* FAQ Section (matches FAQPage JSON-LD) */}
+      <section aria-labelledby="faq-heading" className="my-12 max-w-5xl w-full px-6 z-10">
+        <h2 id="faq-heading" className="text-2xl md:text-3xl font-bold mb-6 text-center text-white">
+          Frequently Asked Questions
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
+            <h3 className="text-base font-bold text-white mb-2">What is GitWrapped (GitHub Wrapped)?</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              GitWrapped is a free GitHub Wrapped and year-in-review visualizer that turns your rolling last 365 days of GitHub activity—commits, pull requests, repositories, languages, and streaks—into an interactive story and shareable developer card.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
+            <h3 className="text-base font-bold text-white mb-2">How do I generate my GitHub Wrapped?</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              Enter any public GitHub username on GitWrapped and click Go. Within seconds you get a multi-slide recap covering your contribution heatmap, top languages, peak coding moments, unlocked achievements, developer class, and AI-generated roast or hype.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
+            <h3 className="text-base font-bold text-white mb-2">Is GitWrapped free and safe for private repositories?</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              Yes. GitWrapped is completely free and works for public GitHub profiles without logging in. Optionally, you can authorize read-only GitHub OAuth to include private contribution counts in your 365-day recap without exposing source code.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
+            <h3 className="text-base font-bold text-white mb-2">What is a GitWrapped Code Battle?</h3>
+            <p className="text-sm text-white/60 leading-relaxed">
+              Code Battle lets you compare two GitHub developers head-to-head across commits, pull requests, stars, streaks, and power level over the last 365 days, complete with a shareable battle card.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer className="mt-auto py-8 text-white/40 text-xs z-10 font-medium tracking-wider flex flex-wrap items-center justify-center gap-4">
+        <span>GitWrapped • Rolling GitHub Wrapped</span>
+        <span>•</span>
+        <Link to="/github-wrapped" className="hover:text-white transition-colors">GitHub Wrapped Guide</Link>
+        <span>•</span>
+        <Link to="/battle" className="hover:text-white transition-colors">Code Battle</Link>
+        <span>•</span>
+        <a href="https://github.com/KalpakPS/GitWrapped" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Open Source on GitHub</a>
       </footer>
     </main>
   );

@@ -19,6 +19,7 @@ import AnimatedNumber from '../components/AnimatedNumber';
 import BattleCard from '../components/BattleCard';
 import HoverGlowCard from '../components/HoverGlowCard';
 import { toPng } from 'html-to-image';
+import { usePageMeta } from '../lib/seo';
 
 const getBattleCacheKey = (u1, u2) =>
   `gitwrapped-battle:${(u1 || '').toLowerCase()}:${(u2 || '').toLowerCase()}`;
@@ -141,6 +142,12 @@ const BattleRoundRow = ({
 
 export default function Compare() {
   const { user1, user2 } = useParams();
+  usePageMeta({
+    title: `${user1} vs ${user2} — GitHub Code Battle | GitWrapped`,
+    description: `Head-to-head 365-day GitHub Code Battle comparing ${user1} and ${user2} across commits, pull requests, stars, and power level.`,
+    path: `/compare/${user1}/${user2}`,
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [data1, setData1] = useState(null);
   const [data2, setData2] = useState(null);

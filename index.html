@@ -21,61 +21,110 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
     
-    <title>GitWrapped — Your Last 365 Days in Code</title>
-    <meta name="description" content="GitWrapped: A GitHub Wrapped and year-in-review visualizer. Analyze your last 365 days of activity, discover your developer identity, and celebrate your coding journey with rolling yearly statistics." />
-    <meta name="keywords" content="GitWrapped, GitHub Wrapped, GitHub Wrapped 2025, GitHub Wrapped 2026, GitHub Stats, 365 Days in Code, Year in Code, Developer Wrapped, Developer Identity, GitHub Year in Review" />
-    <link rel="canonical" href="https://gitwrapped.kalpakps.site" />
+    <title>GitWrapped — Free GitHub Wrapped & Year in Code Visualizer</title>
+    <meta name="description" content="Get your free GitHub Wrapped with GitWrapped. Visualize your last 365 days of commits, languages, streaks, developer class, AI roast, and 1v1 Code Battles." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://gitwrapped.kalpakps.site/" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GitWrapped" />
-    <meta property="og:url" content="https://gitwrapped.kalpakps.site" />
-    <meta property="og:title" content="GitWrapped — Your Last 365 Days in Code" />
-    <meta property="og:description" content="Unwrap your developer identity and relive your last 365 days on GitHub. Discover your power level, most used languages, and achievements." />
+    <meta property="og:url" content="https://gitwrapped.kalpakps.site/" />
+    <meta property="og:title" content="GitWrapped — Free GitHub Wrapped & Year in Code Visualizer" />
+    <meta property="og:description" content="Unwrap your GitHub Wrapped and relive your last 365 days in code. Discover your power level, top languages, achievements, and 1v1 Code Battles." />
     <meta property="og:image" content="https://gitwrapped.kalpakps.site/og-image.png" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://gitwrapped.kalpakps.site" />
-    <meta property="twitter:title" content="GitWrapped — Your Last 365 Days in Code" />
-    <meta property="twitter:description" content="Unwrap your developer identity and relive your last 365 days on GitHub." />
+    <meta property="twitter:url" content="https://gitwrapped.kalpakps.site/" />
+    <meta property="twitter:title" content="GitWrapped — Free GitHub Wrapped & Year in Code Visualizer" />
+    <meta property="twitter:description" content="Unwrap your GitHub Wrapped and relive your last 365 days in code." />
     <meta property="twitter:image" content="https://gitwrapped.kalpakps.site/og-image.png" />
     
-    <!-- JSON-LD Structured Data (Schema.org) for Search Results -->
+    <!-- JSON-LD Structured Data (Schema.org) for Search & AI Engines -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "GitWrapped",
-      "alternateName": ["GitHub Wrapped"],
-      "url": "https://gitwrapped.kalpakps.site"
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "GitWrapped",
-      "alternateName": "GitHub Wrapped",
-      "url": "https://gitwrapped.kalpakps.site",
-      "image": "https://gitwrapped.kalpakps.site/android-chrome-512x512.png",
-      "screenshot": "https://gitwrapped.kalpakps.site/og-image.png",
-      "description": "Visualize your last 365 days of activity on GitHub. Calculate your power level, unlock achievements, and discover your developer class.",
-      "applicationCategory": "Developer Tool",
-      "operatingSystem": "Web Browser",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "1250"
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://gitwrapped.kalpakps.site/#website",
+          "name": "GitWrapped",
+          "alternateName": ["GitHub Wrapped", "Git Wrapped"],
+          "url": "https://gitwrapped.kalpakps.site/",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://gitwrapped.kalpakps.site/results/{search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://gitwrapped.kalpakps.site/#app",
+          "name": "GitWrapped",
+          "alternateName": "GitHub Wrapped",
+          "url": "https://gitwrapped.kalpakps.site/",
+          "image": "https://gitwrapped.kalpakps.site/android-chrome-512x512.png",
+          "screenshot": "https://gitwrapped.kalpakps.site/og-image.png",
+          "description": "Free GitHub Wrapped visualizer for your rolling 365 days of coding activity. Analyze commits, pull requests, top languages, streaks, developer class, AI roast/hype, and 1v1 Code Battles.",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Web Browser",
+          "browserRequirements": "Requires JavaScript",
+          "author": {
+            "@type": "Person",
+            "name": "KalpakPS",
+            "url": "https://github.com/KalpakPS"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://gitwrapped.kalpakps.site/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is GitWrapped (GitHub Wrapped)?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "GitWrapped is a free GitHub Wrapped and year-in-review visualizer that turns your rolling last 365 days of GitHub activity—commits, pull requests, repositories, languages, and streaks—into an interactive story and shareable developer card."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I generate my GitHub Wrapped?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Enter any public GitHub username on GitWrapped and click Go. Within seconds you get a multi-slide recap covering your contribution heatmap, top languages, peak coding moments, unlocked achievements, developer class, and AI-generated roast or hype."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is GitWrapped free and safe for private repositories?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. GitWrapped is completely free and works for public GitHub profiles without logging in. Optionally, you can authorize read-only GitHub OAuth to include private contribution counts in your 365-day recap without exposing source code."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is a GitWrapped Code Battle?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Code Battle lets you compare two GitHub developers head-to-head across commits, pull requests, stars, streaks, and power level over the last 365 days, complete with a shareable battle card."
+              }
+            }
+          ]
+        }
+      ]
     }
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,27 @@
+# GitWrapped
+
+> GitWrapped is a free GitHub Wrapped and year-in-review visualizer for developers. It turns your rolling last 365 days of GitHub activity into an interactive multi-slide story, shareable developer card, AI-generated roast or hype, and 1v1 Code Battles.
+
+## Core Pages
+
+- [Home](https://gitwrapped.kalpakps.site/): Instant GitHub Wrapped generator—enter any public GitHub username or authorize read-only OAuth for private contributions.
+- [GitHub Wrapped 2026 Guide](https://gitwrapped.kalpakps.site/github-wrapped): Complete guide to GitHub Wrapped metrics, rolling 365-day calculation, developer classes, and how to generate your recap.
+- [1v1 Code Battle](https://gitwrapped.kalpakps.site/battle): Compare any two GitHub developers head-to-head across commits, pull requests, stars, streaks, and power level.
+
+## Key Features
+
+- **Rolling 365-Day Recap**: Unlike static end-of-year recaps, GitWrapped analyzes your live trailing 365 days of commits, pull requests, issues, and repository activity at any time of the year.
+- **Developer Identity & Power Level**: Calculates a developer class, coding era, peak coding moment, commit craft metrics, and unlockable achievements.
+- **Language DNA & Heatmaps**: Visualizes top programming languages and contribution heatmaps.
+- **AI Roast & Hype**: Generates personalized developer commentary powered by AI.
+- **1v1 Code Battles**: Head-to-head comparison at `/compare/{user1}/{user2}` with a downloadable Battle Card.
+- **Privacy-First**: Works with public GitHub usernames without login; optional GitHub OAuth requests read-only contribution counts without storing source code.
+
+## Pricing
+
+- Free ($0) — No account or credit card required.
+
+## Source & Author
+
+- Author: KalpakPS (https://github.com/KalpakPS)
+- Repository: https://github.com/KalpakPS/GitWrapped

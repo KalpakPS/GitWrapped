@@ -15,6 +15,7 @@ import SlideEra from '../components/slides/SlideEra';
 import Slide7Identity from '../components/slides/Slide7Identity';
 import { motion } from 'framer-motion';
 import { Loader2, AlertCircle, RefreshCcw } from 'lucide-react';
+import { usePageMeta } from '../lib/seo';
 
 const LOADING_MESSAGES = [
   "Reverse-engineering your late-night commits...",
@@ -29,6 +30,12 @@ const LOADING_MESSAGES = [
 
 export default function Results() {
   const { username } = useParams();
+  usePageMeta({
+    title: `${username}'s GitHub Wrapped — GitWrapped`,
+    description: `View ${username}'s rolling 365-day GitHub Wrapped stats, top languages, contribution streaks, and developer identity on GitWrapped.`,
+    path: `/results/${username}`,
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
