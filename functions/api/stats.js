@@ -430,6 +430,9 @@ function gamify(stats) {
 }
 
 function unlockAchievements(stats) {
+  const totalForks = stats.topRepos.reduce((acc, repo) => acc + (repo.forks || 0), 0);
+  const totalStars = stats.topRepos.reduce((acc, repo) => acc + (repo.stars || 0), 0);
+
   return [
     {
       id: 'first-blood',
@@ -451,41 +454,25 @@ function unlockAchievements(stats) {
       id: 'weekend-warrior',
       icon: '🛡️',
       title: 'Weekend Warrior',
-      description: '20+ commits on weekends',
+      description: 'Most active on weekends',
       rarity: 'common',
       unlocked: stats.mostActiveDay === 'Saturday' || stats.mostActiveDay === 'Sunday',
-    },
-    {
-      id: 'streak-master',
-      icon: '🔥',
-      title: 'Streak Master',
-      description: '30-day streak',
-      rarity: 'rare',
-      unlocked: stats.longestStreak >= 30,
-    },
-    {
-      id: 'century-club',
-      icon: '💯',
-      title: 'Century Club',
-      description: '100 commits in one month',
-      rarity: 'rare',
-      unlocked: stats.maxDailyCommits > 10,
     },
     {
       id: 'open-source-hero',
       icon: '🌟',
       title: 'Open Source Hero',
-      description: 'PR merged into someone else\'s repo',
+      description: '5+ pull requests opened',
       rarity: 'rare',
-      unlocked: stats.totalPRs > 5,
+      unlocked: stats.totalPRs >= 5,
     },
     {
-      id: 'architects-legacy',
-      icon: '🏛️',
-      title: "Architect's Legacy",
-      description: 'Your projects have been forked 20+ times',
+      id: 'code-reviewer',
+      icon: '👀',
+      title: 'Code Reviewer',
+      description: '10+ pull request reviews given',
       rarity: 'rare',
-      unlocked: stats.topRepos.reduce((acc, repo) => acc + (repo.forks || 0), 0) >= 20,
+      unlocked: (stats.totalReviews || 0) >= 10,
     },
     {
       id: 'total-explorer',
@@ -496,12 +483,44 @@ function unlockAchievements(stats) {
       unlocked: stats.totalReposContributedTo >= 10,
     },
     {
+      id: 'streak-master',
+      icon: '🔥',
+      title: 'Streak Master',
+      description: '30-day unbroken streak',
+      rarity: 'epic',
+      unlocked: stats.longestStreak >= 30,
+    },
+    {
+      id: 'century-club',
+      icon: '💯',
+      title: 'Century Club',
+      description: '10+ commits in a single day',
+      rarity: 'epic',
+      unlocked: stats.maxDailyCommits >= 10,
+    },
+    {
+      id: 'architects-legacy',
+      icon: '🏛️',
+      title: "Architect's Legacy",
+      description: 'Your repositories earned 20+ forks',
+      rarity: 'epic',
+      unlocked: totalForks >= 20,
+    },
+    {
+      id: 'code-cleaner',
+      icon: '✂️',
+      title: 'Code Cleaner',
+      description: '10,000+ lines deleted in recent commits',
+      rarity: 'epic',
+      unlocked: (stats.linesDeleted || 0) >= 10000,
+    },
+    {
       id: 'the-1-percent',
       icon: '👑',
       title: 'The 1%',
-      description: 'Top 1% of contributors globally',
+      description: '1,000+ commits in the last 365 days',
       rarity: 'legendary',
-      unlocked: stats.totalCommits > 1000,
+      unlocked: stats.totalCommits >= 1000,
     },
     {
       id: 'crab-whisperer',
@@ -510,6 +529,14 @@ function unlockAchievements(stats) {
       description: 'Primary language is Rust',
       rarity: 'legendary',
       unlocked: stats.topRepos[0]?.language === 'Rust',
+    },
+    {
+      id: 'code-titan',
+      icon: '🧱',
+      title: 'Code Titan',
+      description: '100,000+ lines added in recent commits',
+      rarity: 'legendary',
+      unlocked: (stats.linesAdded || 0) >= 100000,
     },
     {
       id: 'hitchhiker',
@@ -523,9 +550,25 @@ function unlockAchievements(stats) {
       id: 'comeback-kid',
       icon: '📈',
       title: 'Comeback Kid',
-      description: 'Significant spike after inactivity',
+      description: '50+ commits in a day after quiet periods',
       rarity: 'legendary',
-      unlocked: stats.maxDailyCommits > 50 && stats.longestStreak < 10,
+      unlocked: stats.maxDailyCommits >= 50 && stats.longestStreak < 10,
+    },
+    {
+      id: 'immortal-streak',
+      icon: '♾️',
+      title: 'Immortal Streak',
+      description: '180+ consecutive days of shipping',
+      rarity: 'mythic',
+      unlocked: stats.longestStreak >= 180,
+    },
+    {
+      id: 'open-source-legend',
+      icon: '⭐',
+      title: 'Open Source Legend',
+      description: '500+ total stars across your repositories',
+      rarity: 'mythic',
+      unlocked: totalStars >= 500,
     }
   ];
 }

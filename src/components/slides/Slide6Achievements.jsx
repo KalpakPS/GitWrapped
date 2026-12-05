@@ -15,7 +15,12 @@ import {
   TrendingUp,
   Compass,
   Landmark,
-  ChevronDown
+  ChevronDown,
+  Eye,
+  Scissors,
+  Layers,
+  Infinity as InfinityIcon,
+  Star
 } from 'lucide-react';
 
 const ACHIEVEMENT_ICONS = {
@@ -25,20 +30,37 @@ const ACHIEVEMENT_ICONS = {
   'streak-master': Flame,
   'century-club': Award,
   'open-source-hero': GitPullRequest,
+  'code-reviewer': Eye,
   'architects-legacy': Landmark,
   'total-explorer': Compass,
+  'code-cleaner': Scissors,
   'the-1-percent': Crown,
   'crab-whisperer': Terminal,
+  'code-titan': Layers,
   'hitchhiker': Hash,
   'comeback-kid': TrendingUp,
+  'immortal-streak': InfinityIcon,
+  'open-source-legend': Star,
 };
 
 const RARITY_THEME = {
+  mythic: {
+    border: 'border-rose-400/50',
+    bg: 'linear-gradient(135deg, rgba(244,63,94,0.18) 0%, rgba(255,255,255,0.02) 70%)',
+    ring: 'bg-rose-400/15 border-rose-400/45 text-rose-300 shadow-[0_0_26px_rgba(244,63,94,0.3)]',
+    label: 'text-rose-300',
+  },
   legendary: {
     border: 'border-amber-400/45',
     bg: 'linear-gradient(135deg, rgba(251,191,36,0.16) 0%, rgba(255,255,255,0.02) 70%)',
     ring: 'bg-amber-400/15 border-amber-400/40 text-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.25)]',
     label: 'text-amber-300',
+  },
+  epic: {
+    border: 'border-purple-400/45',
+    bg: 'linear-gradient(135deg, rgba(168,85,247,0.15) 0%, rgba(255,255,255,0.02) 70%)',
+    ring: 'bg-purple-400/15 border-purple-400/40 text-purple-300 shadow-[0_0_22px_rgba(168,85,247,0.22)]',
+    label: 'text-purple-300',
   },
   rare: {
     border: 'border-sky-400/40',
@@ -59,7 +81,7 @@ export default function Slide6Achievements({ data }) {
   const [showLocked, setShowLocked] = useState(false);
 
   const { spotlight, others, locked } = useMemo(() => {
-    const rarityOrder = { legendary: 0, rare: 1, common: 2 };
+    const rarityOrder = { mythic: 0, legendary: 1, epic: 2, rare: 3, common: 4 };
     const u = achievements
       .filter(a => a.unlocked)
       .sort((a, b) => (rarityOrder[a.rarity] ?? 3) - (rarityOrder[b.rarity] ?? 3));
