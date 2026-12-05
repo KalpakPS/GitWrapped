@@ -1,5 +1,5 @@
 import React, { forwardRef, useMemo } from 'react';
-import { Flame, Sparkles, GitPullRequest, GitCommit, Trophy, Zap } from 'lucide-react';
+import { Flame, GitPullRequest, GitCommit, Trophy, Zap } from 'lucide-react';
 import { Github } from './Icons';
 import { CARD_THEMES } from '../lib/cardThemes';
 
@@ -274,7 +274,7 @@ const DeveloperCard = forwardRef(({
               {aiMode === 'roast' ? (
                 <Flame className="w-5 h-5 text-orange-400" />
               ) : (
-                <Sparkles className="w-5 h-5" style={{ color: accentColor }} />
+                <Zap className="w-5 h-5" style={{ color: accentColor }} />
               )}
               <span className="text-xs font-mono uppercase tracking-[0.2em] text-white/65">
                 {aiMode === 'roast' ? '365-Day Code Roast' : '365-Day Hype Verdict'}

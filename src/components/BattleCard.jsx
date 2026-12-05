@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import { Swords, Trophy, Zap, Shield, Sparkles } from 'lucide-react';
+import { Swords, Trophy, Zap, Shield } from 'lucide-react';
 import { Github } from './Icons';
 
 /**

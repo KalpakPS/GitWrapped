@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Share2, Copy, Sparkles, Flame, Zap, Check, ChevronRight, Loader2 } from 'lucide-react';
+import { X, Share2, Copy, Flame, Zap, Check, ChevronRight, Loader2 } from 'lucide-react';
 
 const LOADING_MESSAGES = {
   roast: [
@@ -125,7 +125,7 @@ export default function AIModal({ isOpen, onClose, mode, username, stats, onGene
                   {isRoast ? (
                     <Flame className="w-6 h-6 text-orange-500" />
                   ) : (
-                    <Sparkles className="w-6 h-6 text-primary" />
+                    <Zap className="w-6 h-6 text-primary" />
                   )}
                 </div>
                 <div>

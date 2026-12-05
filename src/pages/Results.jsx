@@ -7,8 +7,10 @@ import Slide2Power from '../components/slides/Slide2Power';
 import Slide3DNA from '../components/slides/Slide3DNA';
 import Slide3_5Activity from '../components/slides/Slide3_5Activity';
 import Slide4Heatmap from '../components/slides/Slide4Heatmap';
+import SlidePeakMoment from '../components/slides/SlidePeakMoment';
 import Slide5Hits from '../components/slides/Slide5Hits';
 import Slide6Achievements from '../components/slides/Slide6Achievements';
+import SlideEra from '../components/slides/SlideEra';
 import Slide7Identity from '../components/slides/Slide7Identity';
 import { motion } from 'framer-motion';
 import { Loader2, AlertCircle, RefreshCcw } from 'lucide-react';
@@ -146,8 +148,10 @@ export default function Results() {
       <Slide3DNA data={data} key="slide3" />
       <Slide3_5Activity data={data} key="slide3.5" />
       <Slide4Heatmap data={data} key="slide4" />
+      <SlidePeakMoment data={data} key="slide-peak" />
       <Slide5Hits data={data} key="slide5" />
       <Slide6Achievements data={data} key="slide6" />
+      <SlideEra data={data} key="slide-era" />
       <Slide7Identity data={data} key="slide7" />
     </WrappedLayout>
   );

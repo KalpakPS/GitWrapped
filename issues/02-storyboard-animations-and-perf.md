@@ -1,17 +1,13 @@
 # Issue 02: Storyboard Rework — Spotify Wrapped Kinetic Animations & Performance Fixes
 
-**Status:** Planned (Next after Issue 01)  
+**Status:** Implemented (Pending User Review)  
 **Branch:** `wrapped-2026-rework`
 
-## Problem
-- Original slides (`Slide1Numbers` through `Slide6Achievements`) feel static/underwhelming compared to Spotify Wrapped.
-- `Slide4Heatmap.jsx` mounts 365 individual Framer Motion spring `<motion.div>` instances at once, causing frame drops/lag.
-- `Slide3DNA.jsx` and `Slide3_5Activity.jsx` mount Recharts `<ResponsiveContainer>` inside a scaled `AnimatePresence` container, which can measure `0x0` and fail to render.
-- `Slide2Power.jsx` uses `strokeDasharray="100 100"` on a percentage-radius SVG `<circle>` without `pathLength="100"`.
-
-## Planned Scope
-- Add distinct kinetic typography, progressive disclosure beats, and smooth 60fps transitions to each slide.
-- Fix Recharts container sizing so charts always render reliably on slide entry.
-- Replace 365-node spring animation in `Slide4Heatmap.jsx` with lightweight column/CSS stagger.
-- Fix `Slide2Power.jsx` ring progress with `pathLength="100"`.
-- Keep all copy evergreen ("Last 365 Days") so the recap works in any month.
+## Completed Scope
+- **Slide 2 (`Slide2Power.jsx`):** Removed gradient text & generic eyebrow; fixed SVG power ring with `pathLength="100"` and unified Rank Tier / Affinity strip.
+- **Slide 3 (`Slide3DNA.jsx`):** Added interactive *"Guess Your #1 Language"* tap-reveal and replaced tiny Recharts donut with 60fps animated proportional language bars.
+- **Slide 4 (`Slide4Heatmap.jsx`):** Kept untouched per user preference.
+- **New Slide (`SlidePeakMoment.jsx`):** Highlights Busiest Month, Single-Day Record with exact date, and Weekday vs. Weekend Builder split.
+- **Slide 6 (`Slide6Achievements.jsx`):** Sorted unlocked milestones first with clean rarity accents, tap-to-flip details, Reveal All toggle, and compact locked count.
+- **New Slide (`SlideEra.jsx`):** Highlights GitHub tenure (years since join date), repos touched, followers, and longest streak before the final card reveal.
+- **Slide 7 (`Slide7Identity.jsx`):** Reworked into a clean card carousel studio (`Identity`, `Receipt`, `AI Verdict`) with theme swatches, Download PNG, Share, Copy Link, and AI Roast/Hype triggers.

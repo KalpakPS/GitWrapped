@@ -1,9 +1,51 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, Trophy, Calendar } from 'lucide-react';
 
 export default function Slide4Heatmap({ data }) {
   const { contributionCalendar, longestStreak, totalCommits } = data;
+  const scrollRef = useRef(null);
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    let rafId;
+    let direction = 1;
+    let lastTime = null;
+    const speedPxPerSec = 36;
+
+    // Wait briefly for the grid reveal animation before starting autoscroll
+    const startDelay = setTimeout(() => {
+      const step = (time) => {
+        if (lastTime === null) lastTime = time;
+        const dt = (time - lastTime) / 1000;
+        lastTime = time;
+
+        if (!pausedRef.current && el.scrollWidth > el.clientWidth) {
+          const maxScroll = el.scrollWidth - el.clientWidth;
+          el.scrollLeft += direction * speedPxPerSec * dt;
+
+          if (el.scrollLeft >= maxScroll - 1) {
+            el.scrollLeft = maxScroll;
+            direction = -1;
+          } else if (el.scrollLeft <= 0) {
+            el.scrollLeft = 0;
+            direction = 1;
+          }
+        }
+
+        rafId = requestAnimationFrame(step);
+      };
+      rafId = requestAnimationFrame(step);
+    }, 900);
+
+    return () => {
+      clearTimeout(startDelay);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   // Group by weeks for the grid
   const weeks = [];
@@ -32,7 +74,14 @@ export default function Slide4Heatmap({ data }) {
         <p className="text-sm md:text-xl text-white/60 mt-2 md:mt-4 leading-tight px-4 mx-auto max-w-xl">You were a force of nature across <span className="text-primary font-bold">{totalCommits}</span> contributions.</p>
       </motion.div>
 
-      <div className="w-full max-w-4xl overflow-x-auto pb-6 px-4 custom-scrollbar">
+      <div
+        ref={scrollRef}
+        onMouseEnter={() => { pausedRef.current = true; }}
+        onMouseLeave={() => { pausedRef.current = false; }}
+        onTouchStart={() => { pausedRef.current = true; }}
+        onTouchEnd={() => { pausedRef.current = false; }}
+        className="w-full max-w-4xl overflow-x-auto pb-6 px-4 custom-scrollbar"
+      >
         <div className="flex gap-1 items-end min-w-max">
           {weeks.map((week, i) => (
             <div key={i} className="flex flex-col gap-1 shrink-0">

@@ -11,18 +11,16 @@ import {
   Pause,
   SkipForward,
   Music2,
-  Sparkles,
   Check
 } from 'lucide-react';
 import { audioEngine, TRACKS } from '../lib/audio';
 
-const SLIDE_DURATION_MS = 8500;
+const NUDGE_DELAY_MS = 10000;
 
 export default function WrappedLayout({ children, onExit, user }) {
   const [hasStarted, setHasStarted] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [nudgeNext, setNudgeNext] = useState(false);
   const [audioState, setAudioState] = useState(() => audioEngine.getState());
   const [trackMenuOpen, setTrackMenuOpen] = useState(false);
   const touchStartX = useRef(null);
@@ -41,46 +39,36 @@ export default function WrappedLayout({ children, onExit, user }) {
   const nextSlide = useCallback(() => {
     if (currentSlide < totalSlides - 1) {
       setCurrentSlide(prev => prev + 1);
-      setProgress(0);
-      audioEngine.playTransitionChime();
+      setNudgeNext(false);
     }
   }, [currentSlide, totalSlides]);
 
   const prevSlide = useCallback(() => {
     if (currentSlide > 0) {
       setCurrentSlide(prev => prev - 1);
-      setProgress(0);
-      audioEngine.playTransitionChime();
+      setNudgeNext(false);
     }
   }, [currentSlide]);
 
   const jumpToSlide = (index) => {
     setCurrentSlide(index);
-    setProgress(0);
-    audioEngine.playTransitionChime();
+    setNudgeNext(false);
   };
 
-  // Auto-advance story timer (disabled on intro, final slide, or when paused)
+  // No autoplay by default; highlight the Next button if user stays on a slide for 10s
   useEffect(() => {
-    if (!hasStarted || isPaused || isFinalSlide) return;
+    if (!hasStarted || isFinalSlide) return;
 
-    const tickMs = 50;
-    const step = (tickMs / SLIDE_DURATION_MS) * 100;
-    const timer = setInterval(() => {
-      setProgress(prev => {
-        if (prev + step >= 100) {
-          nextSlide();
-          return 0;
-        }
-        return prev + step;
-      });
-    }, tickMs);
+    const timer = setTimeout(() => {
+      setNudgeNext(true);
+    }, NUDGE_DELAY_MS);
 
-    return () => clearInterval(timer);
-  }, [hasStarted, isPaused, isFinalSlide, nextSlide]);
+    return () => clearTimeout(timer);
+  }, [hasStarted, currentSlide, isFinalSlide]);
 
   const handleStart = useCallback((muted = false) => {
     setHasStarted(true);
+    setNudgeNext(false);
     if (muted && !audioEngine.isMuted) {
       audioEngine.toggleMute();
     }
@@ -97,10 +85,9 @@ export default function WrappedLayout({ children, onExit, user }) {
         }
         return;
       }
-      if (e.key === 'ArrowRight') nextSlide();
-      if (e.key === ' ') {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
         e.preventDefault();
-        setIsPaused(p => !p);
+        nextSlide();
       }
       if (e.key === 'ArrowLeft') prevSlide();
       if (e.key === 'm' || e.key === 'M') audioEngine.toggleMute();
@@ -113,11 +100,9 @@ export default function WrappedLayout({ children, onExit, user }) {
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
-    setIsPaused(true);
   };
 
   const handleTouchEnd = (e) => {
-    setIsPaused(false);
     if (touchStartX.current === null) return;
     const diff = touchStartX.current - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 50) {
@@ -164,7 +149,7 @@ export default function WrappedLayout({ children, onExit, user }) {
               Your 365-Day Recap is Ready
             </h1>
             <p className="text-white/60 text-sm md:text-base max-w-sm mx-auto">
-              Turn up your volume for the soundtrack, or swipe through at your own pace.
+              Turn up your volume for the soundtrack, and move through slides at your own pace.
             </p>
           </div>
 
@@ -175,7 +160,7 @@ export default function WrappedLayout({ children, onExit, user }) {
               onClick={() => handleStart(false)}
               className="w-full py-4 px-6 rounded-2xl bg-white text-black font-bold text-base flex items-center justify-center gap-2.5 shadow-xl cursor-pointer hover:bg-white/90 transition-colors"
             >
-              <Sparkles className="w-5 h-5" />
+              <Play className="w-4 h-4 fill-current" />
               Unwrap with Sound
             </motion.button>
             <button
@@ -198,36 +183,27 @@ export default function WrappedLayout({ children, onExit, user }) {
     >
       <div className="wrapped-bg" />
 
-      {/* Top Story Progress Bar */}
+      {/* Top Progress Bar */}
       <div className="flex gap-1.5 px-3 pt-3 pb-2 md:px-6 md:pt-5 z-40 w-full max-w-4xl mx-auto">
-        {slides.map((_, i) => {
-          const width =
-            i < currentSlide
-              ? '100%'
-              : i === currentSlide
-              ? isFinalSlide
-                ? '100%'
-                : `${progress}%`
-              : '0%';
-          return (
-            <button
-              key={i}
-              onClick={() => jumpToSlide(i)}
-              aria-label={`Go to slide ${i + 1}`}
-              className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-primary"
-            >
-              <div
-                className="h-full bg-primary transition-[width] duration-75 ease-linear"
-                style={{ width }}
-              />
-            </button>
-          );
-        })}
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => jumpToSlide(i)}
+            aria-label={`Go to slide ${i + 1}`}
+            className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-primary"
+          >
+            <motion.div
+              initial={false}
+              animate={{ width: i <= currentSlide ? '100%' : '0%' }}
+              transition={{ duration: 0.3 }}
+              className="h-full bg-primary"
+            />
+          </button>
+        ))}
       </div>
 
-      {/* Top Bar Controls: Music Pill (Left) & Pause/Close (Right) */}
+      {/* Top Bar Controls: Music Pill (Left) & Close (Right) */}
       <div className="flex items-center justify-between px-3 md:px-6 z-40 w-full max-w-6xl mx-auto relative">
-        {/* Music Pill + Track Picker */}
         <div className="relative">
           <div className="flex items-center gap-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-full pl-3 pr-1.5 py-1 text-xs text-white/90">
             <button
@@ -246,7 +222,7 @@ export default function WrappedLayout({ children, onExit, user }) {
                   <Music2 className="w-3.5 h-3.5 text-white/50" />
                 )}
               </div>
-              <span className="font-medium truncate max-w-[105px] sm:max-w-[150px] text-[11px]">
+              <span className="font-medium truncate max-w-[115px] sm:max-w-[165px] text-[11px]">
                 {audioState.track.title}
               </span>
               <ChevronDown className={`w-3 h-3 text-white/50 transition-transform ${trackMenuOpen ? 'rotate-180' : ''}`} />
@@ -275,14 +251,13 @@ export default function WrappedLayout({ children, onExit, user }) {
             </button>
           </div>
 
-          {/* Dropdown Track Picker */}
           <AnimatePresence>
             {trackMenuOpen && (
               <motion.div
                 initial={{ opacity: 0, y: -6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                className="absolute left-0 mt-2 w-56 rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 p-1.5 shadow-2xl z-50"
+                className="absolute left-0 mt-2 w-60 rounded-2xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 p-1.5 shadow-2xl z-50"
               >
                 {TRACKS.map((t, idx) => {
                   const selected = idx === audioState.trackIndex;
@@ -310,34 +285,17 @@ export default function WrappedLayout({ children, onExit, user }) {
           </AnimatePresence>
         </div>
 
-        {/* Story Pause + Exit */}
-        <div className="flex items-center gap-1">
-          {!isFinalSlide && (
-            <button
-              onClick={() => setIsPaused(p => !p)}
-              aria-label={isPaused ? 'Resume story' : 'Pause story'}
-              className="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-              <span className="hidden sm:inline">{isPaused ? 'Paused' : 'Pause'}</span>
-            </button>
-          )}
-          <button
-            onClick={onExit}
-            aria-label="Exit Wrapped"
-            className="text-white/50 hover:text-white transition-colors p-2.5 cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        <button
+          onClick={onExit}
+          aria-label="Exit Wrapped"
+          className="text-white/50 hover:text-white transition-colors p-2.5 cursor-pointer"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Slide Container */}
-      <div
-        className="flex-1 relative overflow-hidden"
-        onMouseDown={() => !isFinalSlide && setIsPaused(true)}
-        onMouseUp={() => setIsPaused(false)}
-      >
+      <div className="flex-1 relative overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentSlide}
@@ -358,8 +316,8 @@ export default function WrappedLayout({ children, onExit, user }) {
           onClick={prevSlide}
           disabled={currentSlide === 0}
           aria-label="Previous slide"
-          className={`hidden md:flex absolute left-0 inset-y-0 w-24 items-center justify-center transition-opacity z-10 cursor-pointer ${
-            currentSlide === 0 ? 'opacity-0 pointer-events-none' : 'opacity-40 hover:opacity-100'
+          className={`hidden md:flex absolute left-0 inset-y-0 w-24 items-center justify-center transition-opacity z-20 cursor-pointer ${
+            currentSlide === 0 ? 'opacity-0 pointer-events-none' : 'opacity-45 hover:opacity-100'
           }`}
         >
           <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 flex items-center justify-center">
@@ -371,23 +329,51 @@ export default function WrappedLayout({ children, onExit, user }) {
           onClick={nextSlide}
           disabled={isFinalSlide}
           aria-label="Next slide"
-          className={`hidden md:flex absolute right-0 inset-y-0 w-24 items-center justify-center transition-opacity z-10 cursor-pointer ${
-            isFinalSlide ? 'opacity-0 pointer-events-none' : 'opacity-40 hover:opacity-100'
+          className={`hidden md:flex absolute right-0 inset-y-0 w-28 items-center justify-center transition-all z-20 cursor-pointer ${
+            isFinalSlide
+              ? 'opacity-0 pointer-events-none'
+              : nudgeNext
+              ? 'opacity-100'
+              : 'opacity-45 hover:opacity-100'
           }`}
         >
-          <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 flex items-center justify-center">
-            <ChevronRight className="w-5 h-5 text-white" />
+          <div
+            className={`flex items-center gap-1.5 rounded-full transition-all duration-300 ${
+              nudgeNext
+                ? 'bg-primary text-white px-4 py-2.5 shadow-[0_0_25px_rgba(99,102,241,0.75)] animate-pulse'
+                : 'w-10 h-10 justify-center bg-white/10 backdrop-blur-sm border border-white/15 text-white'
+            }`}
+          >
+            {nudgeNext && <span className="text-xs font-bold tracking-wide">Next</span>}
+            <ChevronRight className="w-5 h-5" />
           </div>
         </button>
       </div>
 
-      {/* Mobile Tap Navigation (disabled on final slide so buttons work freely) */}
+      {/* Mobile Tap Navigation + 10s Nudge Pill */}
       {!isFinalSlide && (
-        <div className="absolute inset-x-0 top-20 bottom-16 flex pointer-events-none md:hidden z-30">
-          <div className="w-1/5 h-full pointer-events-auto" onClick={prevSlide} />
-          <div className="flex-1" />
-          <div className="w-1/5 h-full pointer-events-auto" onClick={nextSlide} />
-        </div>
+        <>
+          <div className="absolute inset-x-0 top-20 bottom-16 flex pointer-events-none md:hidden z-30">
+            <div className="w-1/5 h-full pointer-events-auto" onClick={prevSlide} />
+            <div className="flex-1" />
+            <div className="w-1/5 h-full pointer-events-auto" onClick={nextSlide} />
+          </div>
+
+          <AnimatePresence>
+            {nudgeNext && (
+              <motion.button
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                onClick={nextSlide}
+                className="md:hidden fixed bottom-5 right-5 z-40 flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-primary text-white text-xs font-bold shadow-[0_0_24px_rgba(99,102,241,0.75)] animate-pulse cursor-pointer"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-4 h-4" />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </>
       )}
     </div>
   );
