@@ -4,6 +4,12 @@ import { Check, ArrowRight } from 'lucide-react';
 
 const LANG_COLORS = ['#6366F1', '#EC4899', '#10B981', '#F59E0B', '#38BDF8', '#A855F7'];
 
+function formatBytes(bytes) {
+  if (!bytes || bytes < 100) return `${bytes} repos`;
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
 export default function Slide3DNA({ data }) {
   const languages = useMemo(() => {
     const entries = Object.entries(data.languageDistribution || {})
@@ -14,10 +20,10 @@ export default function Slide3DNA({ data }) {
     const total = entries.reduce((acc, item) => acc + item.value, 0) || 1;
     return entries.map((item, idx) => ({
       ...item,
-      pct: Math.round((item.value / total) * 100),
-      color: LANG_COLORS[idx % LANG_COLORS.length],
+      pct: Math.max(1, Math.round((item.value / total) * 100)),
+      color: data.languageColors?.[item.name] || LANG_COLORS[idx % LANG_COLORS.length],
     }));
-  }, [data.languageDistribution]);
+  }, [data.languageDistribution, data.languageColors]);
 
   const topLanguage = languages[0]?.name || 'Polyglot';
   const canQuiz = languages.length >= 2;
@@ -46,10 +52,10 @@ export default function Slide3DNA({ data }) {
         </h2>
         <p className="text-sm md:text-lg text-white/65">
           {!revealed ? (
-            'Which language powered most of your repositories over the last 365 days?'
+            'Which language made up the largest share of your codebase?'
           ) : canQuiz ? (
             isCorrect
-              ? `Spot on: ${topLanguage} accounted for ${languages[0]?.pct}% of your stack.`
+              ? `Spot on: ${topLanguage} accounted for ${languages[0]?.pct}% of your codebase.`
               : `Plot twist: ${topLanguage} led your stack at ${languages[0]?.pct}% (you picked ${guess}).`
           ) : (
             `${topLanguage} was your go-to language across your repositories.`
@@ -129,7 +135,7 @@ export default function Slide3DNA({ data }) {
                       )}
                     </div>
                     <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                      <span className="text-white/50">{lang.value} repos</span>
+                      <span className="text-white/45">{formatBytes(lang.value)}</span>
                       <span className="text-white font-bold w-9 text-right">{lang.pct}%</span>
                     </div>
                   </div>

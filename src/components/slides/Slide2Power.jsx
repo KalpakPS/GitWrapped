@@ -44,12 +44,19 @@ const ClassIcon = ({ type }) => {
 export default function Slide2Power({ data }) {
   const { powerLevel, tier, element, class: userClass } = data.gamified;
   const classTagline = CLASS_DESCRIPTIONS[userClass] || CLASS_DESCRIPTIONS['The Developer'];
-  const pct = Math.min(100, Math.max(5, (powerLevel / 10000) * 100));
   const elementName = element.split(' ')[1] || element;
 
   const currentTierIdx = Math.max(0, TIERS.findIndex(t => t.name === tier));
+  const currentTier = TIERS[currentTierIdx];
   const nextTier = TIERS[currentTierIdx + 1];
   const pointsToNext = nextTier ? Math.max(0, nextTier.min - powerLevel) : 0;
+
+  // Map ring progress to the 7-tier ladder so it matches the tier bar below
+  const tierSpan = nextTier ? Math.max(1, nextTier.min - currentTier.min) : 1;
+  const withinTier = nextTier ? Math.min(1, Math.max(0, (powerLevel - currentTier.min) / tierSpan)) : 1;
+  const pct = nextTier
+    ? Math.min(100, Math.max(8, ((currentTierIdx + withinTier) / (TIERS.length - 1)) * 100))
+    : 100;
 
   return (
     <div className="slide-container space-y-6 md:space-y-9">
@@ -131,7 +138,7 @@ export default function Slide2Power({ data }) {
           </div>
           <span className="text-[11px] font-mono text-white/45 mt-2">
             {nextTier
-              ? `${pointsToNext.toLocaleString()} pts to ${nextTier.name}`
+              ? `${pointsToNext.toLocaleString('en-US')} pts to ${nextTier.name}`
               : 'Max Tier Reached'}
           </span>
         </div>

@@ -49,6 +49,10 @@ export default function Slide7Identity({ data }) {
   const buildStatsPayload = () => ({
     commits: data.totalCommits,
     pullRequests: data.totalPRs,
+    reviews: data.totalReviews || 0,
+    linesAdded: data.linesAdded || 0,
+    linesDeleted: data.linesDeleted || 0,
+    shortestCommit: data.commitStyle?.shortestMessage || '',
     streak: data.longestStreak,
     activeDays: data.contributionCalendar.filter(d => d.count > 0).length,
     tier: data.gamified.tier,

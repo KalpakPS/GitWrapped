@@ -121,7 +121,7 @@ const DeveloperCard = forwardRef(({
               <div className="mt-4 pt-3 border-t border-white/10">
                 <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-white/40 mb-1.5">
                   <span>Year Activity</span>
-                  <span>{data.totalCommits.toLocaleString()} commits</span>
+                  <span>{data.totalCommits.toLocaleString('en-US')} commits</span>
                 </div>
                 <div className="flex items-end gap-[3px] h-10">
                   {sparkBars.map((ratio, idx) => (
@@ -175,7 +175,7 @@ const DeveloperCard = forwardRef(({
                   Commits
                 </div>
                 <p className="text-xl font-bold font-mono tabular-nums mt-1">
-                  {data.totalCommits.toLocaleString()}
+                  {data.totalCommits.toLocaleString('en-US')}
                 </p>
               </div>
               <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
@@ -193,7 +193,7 @@ const DeveloperCard = forwardRef(({
                   Pull Requests
                 </div>
                 <p className="text-xl font-bold font-mono tabular-nums mt-1">
-                  {data.totalPRs.toLocaleString()}
+                  {data.totalPRs.toLocaleString('en-US')}
                 </p>
               </div>
               <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
@@ -202,7 +202,7 @@ const DeveloperCard = forwardRef(({
                   Power Level
                 </div>
                 <p className="text-xl font-bold font-mono tabular-nums mt-1">
-                  {powerLevel.toLocaleString()}
+                  {powerLevel.toLocaleString('en-US')}
                 </p>
               </div>
             </div>
@@ -228,9 +228,9 @@ const DeveloperCard = forwardRef(({
                 ['CLASS', userClass],
                 ['TOP LANGUAGE', topLangName],
                 ['TOP REPO', topRepoName.length > 18 ? `${topRepoName.slice(0, 17)}…` : topRepoName],
-                ['COMMITS', data.totalCommits.toLocaleString()],
-                ['PULL REQUESTS', data.totalPRs.toLocaleString()],
-                ['ISSUES', data.totalIssues.toLocaleString()],
+                ['COMMITS', data.totalCommits.toLocaleString('en-US')],
+                ['PULL REQUESTS', data.totalPRs.toLocaleString('en-US')],
+                ['ISSUES', data.totalIssues.toLocaleString('en-US')],
                 ['ACTIVE DAYS', `${activeDays} / 365`],
                 ['LONGEST STREAK', `${data.longestStreak} DAYS`],
                 ['PEAK SCHEDULE', `${data.mostActiveDay.slice(0, 3).toUpperCase()} @ ${formatHour(data.mostActiveHour)}`],
@@ -247,7 +247,7 @@ const DeveloperCard = forwardRef(({
           <div className="border-t border-dashed border-white/20 pt-3 mt-3 space-y-3">
             <div className="flex items-center justify-between text-sm font-bold">
               <span style={{ color: accentColor }}>POWER TOTAL</span>
-              <span className="tabular-nums">{powerLevel.toLocaleString()} PTS</span>
+              <span className="tabular-nums">{powerLevel.toLocaleString('en-US')} PTS</span>
             </div>
             {/* Clean vector barcode */}
             <div className="flex items-center justify-center gap-[2px] h-8 opacity-75">
@@ -282,7 +282,7 @@ const DeveloperCard = forwardRef(({
             </div>
 
             <blockquote className="text-lg leading-relaxed font-medium text-white/95">
-              “{aiQuote || `${data.totalCommits.toLocaleString()} commits and a ${data.longestStreak}-day streak. Generate your AI ${aiMode} to stamp your verdict here.`}”
+              “{aiQuote || `${data.totalCommits.toLocaleString('en-US')} commits and a ${data.longestStreak}-day streak. Generate your AI ${aiMode} to stamp your verdict here.`}”
             </blockquote>
 
             <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/55">
@@ -294,7 +294,7 @@ const DeveloperCard = forwardRef(({
           <div className="grid grid-cols-3 gap-2.5 mt-4">
             <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-center">
               <p className="text-[9px] font-mono uppercase text-white/45">Commits</p>
-              <p className="text-base font-bold font-mono tabular-nums mt-0.5">{data.totalCommits.toLocaleString()}</p>
+              <p className="text-base font-bold font-mono tabular-nums mt-0.5">{data.totalCommits.toLocaleString('en-US')}</p>
             </div>
             <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-center">
               <p className="text-[9px] font-mono uppercase text-white/45">Streak</p>
@@ -302,7 +302,7 @@ const DeveloperCard = forwardRef(({
             </div>
             <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-center">
               <p className="text-[9px] font-mono uppercase text-white/45">Power</p>
-              <p className="text-base font-bold font-mono tabular-nums mt-0.5">{powerLevel.toLocaleString()}</p>
+              <p className="text-base font-bold font-mono tabular-nums mt-0.5">{powerLevel.toLocaleString('en-US')}</p>
             </div>
           </div>
         </div>

@@ -29,29 +29,32 @@ export default function WrappedLayout({ children, onExit }) {
 
   useEffect(() => {
     const unsubscribe = audioEngine.subscribe(setAudioState);
-
-    // Attempt immediate playback; if browser blocks autoplay, unlock on first user interaction
+    let cancelled = false;
     let unlocked = false;
-    const unlockOnGesture = () => {
-      if (unlocked) return;
+
+    const unlockOnGesture = (e) => {
+      if (unlocked || cancelled) return;
+      if (e.target?.closest?.('[data-music-control]')) return;
       unlocked = true;
       if (!audioEngine.isPlaying) {
-        audioEngine.start(0);
+        audioEngine.start(audioEngine.currentTrackIndex);
       }
       window.removeEventListener('pointerdown', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
     };
 
     audioEngine.start(0).then(() => {
+      if (cancelled) return;
       if (!audioEngine.isPlaying) {
-        window.addEventListener('pointerdown', unlockOnGesture, { once: true });
-        window.addEventListener('keydown', unlockOnGesture, { once: true });
+        window.addEventListener('pointerdown', unlockOnGesture);
+        window.addEventListener('keydown', unlockOnGesture);
       } else {
         unlocked = true;
       }
     });
 
     return () => {
+      cancelled = true;
       window.removeEventListener('pointerdown', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
       unsubscribe();
@@ -148,7 +151,7 @@ export default function WrappedLayout({ children, onExit }) {
 
       {/* Top Bar Controls: Music Pill (Left) & Close (Right) */}
       <div className="flex items-center justify-between px-3 md:px-6 z-40 w-full max-w-6xl mx-auto relative">
-        <div className="relative">
+        <div className="relative" data-music-control>
           <div className="flex items-center gap-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-full pl-3 pr-1.5 py-1 text-xs text-white/90">
             <button
               onClick={() => setTrackMenuOpen(o => !o)}

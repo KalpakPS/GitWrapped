@@ -34,6 +34,7 @@ class WrappedAudioEngine {
     this.isMuted = false;
     this.currentTrackIndex = 0;
     this.hasAudioFile = false;
+    this.playToken = 0;
     this.listeners = new Set();
   }
 
@@ -58,20 +59,29 @@ class WrappedAudioEngine {
   }
 
   async start(trackIndex = this.currentTrackIndex) {
+    const token = ++this.playToken;
     this.currentTrackIndex = ((trackIndex % TRACKS.length) + TRACKS.length) % TRACKS.length;
     this.stopCurrentSource();
 
     const track = TRACKS[this.currentTrackIndex];
+    const audio = new Audio(track.src);
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = this.isMuted ? 0 : 0.45;
+    this.audioEl = audio;
+
     try {
-      const audio = new Audio(track.src);
-      audio.loop = true;
-      audio.preload = 'auto';
-      audio.volume = this.isMuted ? 0 : 0.45;
       await audio.play();
-      this.audioEl = audio;
+      if (token !== this.playToken) {
+        audio.pause();
+        audio.src = '';
+        return;
+      }
       this.hasAudioFile = true;
       this.isPlaying = true;
     } catch {
+      if (token !== this.playToken) return;
+      this.stopCurrentSource();
       this.hasAudioFile = false;
       this.isPlaying = false;
     }
@@ -88,6 +98,7 @@ class WrappedAudioEngine {
   }
 
   pause() {
+    this.playToken++;
     this.isPlaying = false;
     if (this.audioEl) {
       this.audioEl.pause();
@@ -95,9 +106,20 @@ class WrappedAudioEngine {
     this.notify();
   }
 
-  togglePlay() {
+  async togglePlay() {
     if (this.isPlaying) {
       this.pause();
+    } else if (this.audioEl) {
+      const token = ++this.playToken;
+      try {
+        await this.audioEl.play();
+        if (token === this.playToken) {
+          this.isPlaying = true;
+          this.notify();
+        }
+      } catch {
+        this.start(this.currentTrackIndex);
+      }
     } else {
       this.start(this.currentTrackIndex);
     }
@@ -120,11 +142,8 @@ class WrappedAudioEngine {
     this.start(nextIdx);
   }
 
-  playTransitionChime() {
-    // No synthesized chimes; music plays continuously
-  }
-
   destroy() {
+    this.playToken++;
     this.isPlaying = false;
     this.stopCurrentSource();
     this.notify();

@@ -98,6 +98,9 @@ Avoid safe jokes. Be clever, not childish.
 Developer: ${username}
 Commits: ${stats.commits}
 PRs: ${stats.pullRequests}
+Code Reviews: ${stats.reviews ?? 0}
+Lines Added: +${stats.linesAdded ?? 0} | Deleted: -${stats.linesDeleted ?? 0}
+Shortest Commit Message: "${stats.shortestCommit || 'N/A'}"
 Streak: ${stats.streak} days
 Active: ${stats.activeDays}/365
 Tier: ${stats.tier}
@@ -123,6 +126,9 @@ Rules:
 Developer: ${username}
 Commits: ${stats.commits}
 PRs: ${stats.pullRequests}
+Code Reviews: ${stats.reviews ?? 0}
+Lines Added: +${stats.linesAdded ?? 0} | Deleted: -${stats.linesDeleted ?? 0}
+Shortest Commit Message: "${stats.shortestCommit || 'N/A'}"
 Streak: ${stats.streak} days
 Active: ${stats.activeDays}/365
 Tier: ${stats.tier}
