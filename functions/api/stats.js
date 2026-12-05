@@ -122,11 +122,21 @@ async function fetchGitHubData(username, token, tz = 'UTC') {
             forkCount
             url
             primaryLanguage { name color }
+            languages(first: 5, orderBy: {field: SIZE, direction: DESC}) {
+              edges {
+                size
+                node {
+                  name
+                  color
+                }
+              }
+            }
           }
         }
         contributionsCollection(from: $from, to: $to) {
           totalCommitContributions
           totalPullRequestContributions
+          totalPullRequestReviewContributions
           totalIssueContributions
           totalRepositoriesWithContributedCommits
           contributionCalendar {
@@ -145,6 +155,9 @@ async function fetchGitHubData(username, token, tz = 'UTC') {
                     history(first: 50, since: $fromGit, until: $toGit, author: { id: $userId }) {
                       nodes {
                         committedDate
+                        messageHeadline
+                        additions
+                        deletions
                       }
                     }
                   }
@@ -219,14 +232,59 @@ async function fetchGitHubData(username, token, tz = 'UTC') {
   });
 
   const commitTimestamps = [];
-  // Collect actual commit timestamps from history
+  let linesAdded = 0;
+  let linesDeleted = 0;
+  const headlines = [];
+
+  // Collect commit timestamps, diff stats, and headlines from history
   user.contributionsCollection.commitContributionsByRepository.forEach(item => {
     if (item.repository.defaultBranchRef?.target?.history?.nodes) {
       item.repository.defaultBranchRef.target.history.nodes.forEach(commit => {
         commitTimestamps.push(commit.committedDate);
+        linesAdded += commit.additions || 0;
+        linesDeleted += commit.deletions || 0;
+        if (commit.messageHeadline) {
+          headlines.push(commit.messageHeadline.trim());
+        }
       });
     }
   });
+
+  // Analyze commit message style
+  const conventionalRegex = /^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\(.+\))?!?:/i;
+  const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'to', 'in', 'on', 'of', 'a', 'an', 'is', 'add', 'update']);
+  const wordCounts = {};
+  let conventionalCount = 0;
+  let shortestMessage = '';
+
+  headlines.forEach(msg => {
+    if (conventionalRegex.test(msg)) conventionalCount++;
+    if (!shortestMessage || msg.length < shortestMessage.length) {
+      shortestMessage = msg;
+    }
+    const words = msg.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+    words.forEach(w => {
+      if (w.length >= 3 && !stopWords.has(w)) {
+        wordCounts[w] = (wordCounts[w] || 0) + 1;
+      }
+    });
+  });
+
+  let topWord = '';
+  let topWordCount = 0;
+  Object.entries(wordCounts).forEach(([word, count]) => {
+    if (count > topWordCount) {
+      topWordCount = count;
+      topWord = word;
+    }
+  });
+
+  const commitStyle = {
+    totalSampled: headlines.length,
+    conventionalPct: headlines.length ? Math.round((conventionalCount / headlines.length) * 100) : 0,
+    topWord,
+    shortestMessage: shortestMessage.length > 48 ? `${shortestMessage.slice(0, 45)}...` : shortestMessage,
+  };
 
   // Calculate most active hour in local time
   const hourCounts = new Array(24).fill(0);
@@ -249,9 +307,26 @@ async function fetchGitHubData(username, token, tz = 'UTC') {
     }
   });
 
+  // Byte-weighted language breakdown across top repositories
   const languages = {};
+  const languageColors = {};
   user.repositories.nodes.forEach(repo => {
-    if (repo.primaryLanguage) languages[repo.primaryLanguage.name] = (languages[repo.primaryLanguage.name] || 0) + 1;
+    const edges = repo.languages?.edges || [];
+    if (edges.length > 0) {
+      edges.forEach(edge => {
+        const name = edge.node?.name;
+        if (!name) return;
+        languages[name] = (languages[name] || 0) + (edge.size || 0);
+        if (edge.node.color && !languageColors[name]) {
+          languageColors[name] = edge.node.color;
+        }
+      });
+    } else if (repo.primaryLanguage) {
+      languages[repo.primaryLanguage.name] = (languages[repo.primaryLanguage.name] || 0) + 1;
+      if (repo.primaryLanguage.color) {
+        languageColors[repo.primaryLanguage.name] = repo.primaryLanguage.color;
+      }
+    }
   });
 
   return {
@@ -264,8 +339,12 @@ async function fetchGitHubData(username, token, tz = 'UTC') {
     following: user.following.totalCount,
     totalCommits: contributions.totalCommitContributions,
     totalPRs: contributions.totalPullRequestContributions,
+    totalReviews: contributions.totalPullRequestReviewContributions || 0,
     totalIssues: contributions.totalIssueContributions,
     totalReposContributedTo: contributions.totalRepositoriesWithContributedCommits,
+    linesAdded,
+    linesDeleted,
+    commitStyle,
     topRepos: user.repositories.nodes.map(r => ({
       name: r.name,
       stars: r.stargazerCount,
@@ -284,6 +363,7 @@ async function fetchGitHubData(username, token, tz = 'UTC') {
     })),
     contributionCalendar: allDays,
     languageDistribution: languages,
+    languageColors,
     mostActiveDay,
     mostActiveHour,
     commitTimestamps,
@@ -350,6 +430,9 @@ function gamify(stats) {
 }
 
 function unlockAchievements(stats) {
+  const totalForks = stats.topRepos.reduce((acc, repo) => acc + (repo.forks || 0), 0);
+  const totalStars = stats.topRepos.reduce((acc, repo) => acc + (repo.stars || 0), 0);
+
   return [
     {
       id: 'first-blood',
@@ -371,41 +454,25 @@ function unlockAchievements(stats) {
       id: 'weekend-warrior',
       icon: '🛡️',
       title: 'Weekend Warrior',
-      description: '20+ commits on weekends',
+      description: 'Most active on weekends',
       rarity: 'common',
       unlocked: stats.mostActiveDay === 'Saturday' || stats.mostActiveDay === 'Sunday',
-    },
-    {
-      id: 'streak-master',
-      icon: '🔥',
-      title: 'Streak Master',
-      description: '30-day streak',
-      rarity: 'rare',
-      unlocked: stats.longestStreak >= 30,
-    },
-    {
-      id: 'century-club',
-      icon: '💯',
-      title: 'Century Club',
-      description: '100 commits in one month',
-      rarity: 'rare',
-      unlocked: stats.maxDailyCommits > 10,
     },
     {
       id: 'open-source-hero',
       icon: '🌟',
       title: 'Open Source Hero',
-      description: 'PR merged into someone else\'s repo',
+      description: '5+ pull requests opened',
       rarity: 'rare',
-      unlocked: stats.totalPRs > 5,
+      unlocked: stats.totalPRs >= 5,
     },
     {
-      id: 'architects-legacy',
-      icon: '🏛️',
-      title: "Architect's Legacy",
-      description: 'Your projects have been forked 20+ times',
+      id: 'code-reviewer',
+      icon: '👀',
+      title: 'Code Reviewer',
+      description: '10+ pull request reviews given',
       rarity: 'rare',
-      unlocked: stats.topRepos.reduce((acc, repo) => acc + (repo.forks || 0), 0) >= 20,
+      unlocked: (stats.totalReviews || 0) >= 10,
     },
     {
       id: 'total-explorer',
@@ -416,12 +483,44 @@ function unlockAchievements(stats) {
       unlocked: stats.totalReposContributedTo >= 10,
     },
     {
+      id: 'streak-master',
+      icon: '🔥',
+      title: 'Streak Master',
+      description: '30-day unbroken streak',
+      rarity: 'epic',
+      unlocked: stats.longestStreak >= 30,
+    },
+    {
+      id: 'century-club',
+      icon: '💯',
+      title: 'Century Club',
+      description: '10+ commits in a single day',
+      rarity: 'epic',
+      unlocked: stats.maxDailyCommits >= 10,
+    },
+    {
+      id: 'architects-legacy',
+      icon: '🏛️',
+      title: "Architect's Legacy",
+      description: 'Your repositories earned 20+ forks',
+      rarity: 'epic',
+      unlocked: totalForks >= 20,
+    },
+    {
+      id: 'code-cleaner',
+      icon: '✂️',
+      title: 'Code Cleaner',
+      description: '10,000+ lines deleted in recent commits',
+      rarity: 'epic',
+      unlocked: (stats.linesDeleted || 0) >= 10000,
+    },
+    {
       id: 'the-1-percent',
       icon: '👑',
       title: 'The 1%',
-      description: 'Top 1% of contributors globally',
+      description: '1,000+ commits in the last 365 days',
       rarity: 'legendary',
-      unlocked: stats.totalCommits > 1000,
+      unlocked: stats.totalCommits >= 1000,
     },
     {
       id: 'crab-whisperer',
@@ -430,6 +529,14 @@ function unlockAchievements(stats) {
       description: 'Primary language is Rust',
       rarity: 'legendary',
       unlocked: stats.topRepos[0]?.language === 'Rust',
+    },
+    {
+      id: 'code-titan',
+      icon: '🧱',
+      title: 'Code Titan',
+      description: '100,000+ lines added in recent commits',
+      rarity: 'legendary',
+      unlocked: (stats.linesAdded || 0) >= 100000,
     },
     {
       id: 'hitchhiker',
@@ -443,9 +550,25 @@ function unlockAchievements(stats) {
       id: 'comeback-kid',
       icon: '📈',
       title: 'Comeback Kid',
-      description: 'Significant spike after inactivity',
+      description: '50+ commits in a day after quiet periods',
       rarity: 'legendary',
-      unlocked: stats.maxDailyCommits > 50 && stats.longestStreak < 10,
+      unlocked: stats.maxDailyCommits >= 50 && stats.longestStreak < 10,
+    },
+    {
+      id: 'immortal-streak',
+      icon: '♾️',
+      title: 'Immortal Streak',
+      description: '180+ consecutive days of shipping',
+      rarity: 'mythic',
+      unlocked: stats.longestStreak >= 180,
+    },
+    {
+      id: 'open-source-legend',
+      icon: '⭐',
+      title: 'Open Source Legend',
+      description: '500+ total stars across your repositories',
+      rarity: 'mythic',
+      unlocked: totalStars >= 500,
     }
   ];
 }

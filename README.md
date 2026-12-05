@@ -11,26 +11,29 @@
 
 ---
 
-**GitWrapped** transforms your year of code into a 7-chapter cinematic journey. Built for developers who value aesthetics as much as results.
+**GitWrapped** transforms your last 365 days of code into an 11-chapter interactive recap with a built-in soundtrack. Built for developers who value aesthetics as much as results.
 
-[The Chapters](#-the-cinematic-chapters) • [Features](#-project-features) • [Power Logic](#-how-power-is-calculated) • [Developer Classes](#-developer-classes) • [Achievements](#-achievements) • [The Tiers](#-the-tiers)
+[The Chapters](#-the-chapters) • [Features](#-project-features) • [Power Logic](#-how-power-is-calculated) • [Developer Classes](#-developer-classes) • [Achievements](#-achievements) • [The Tiers](#-the-tiers)
 
 </div>
 
 ---
 
-## 🎬 The Cinematic Chapters
+## 🎬 The Chapters
 
-Your story is told through eight streamlined scenes:
+Your story is told through eleven interactive slides:
 
-1. 📊 **Stats Overview**: Your total Repos, PRs, and Issues at a glance.
-2. ⚡ **Power Archetype**: Your developer tier and class based on coding performance.
-3. 🧬 **Coding DNA**: A breakdown of your commit habits and temporal patterns.
-4. 🥁 **Activity Rhythm**: High-fidelity visualization of your hourly pulse and weekly energy.
-5. 🔥 **Contribution Heatmap**: A cinematic map of your yearly activity.
-6. 🌠 **Community Impact**: Your stars, forks, and ecosystem reach.
-7. 🏆 **Achievements**: Special milestones and badges unlocked during the year.
-8. 🆔 **Digital Identity**: A final summary card ready for social sharing.
+1. **Stats Overview**: Your Commits, Pull Requests, Code Reviews, and Issues at a glance.
+2. **Power Archetype**: Your developer class, tier progression ladder, and power score.
+3. **Coding DNA**: Interactive language guess followed by your byte-weighted stack breakdown.
+4. **Activity Rhythm**: Visualization of your hourly pulse and weekly energy.
+5. **Contribution Heatmap**: Auto-scrolling 52-week map with month labels and streak stats.
+6. **Peak Moment**: Your busiest month, single-day commit record, and weekday vs. weekend split.
+7. **Commit Craft**: Lines added vs. deleted and commit message style (conventional %, top word, shortest commit).
+8. **Top Repositories**: Your #1 headliner repository and ranked runners-up.
+9. **Achievements**: Featured top milestone spotlight and unlocked badges.
+10. **GitHub Era**: Account tenure, repositories touched, followers, and best streak.
+11. **Card Studio**: 3 downloadable PNG card styles (*Identity*, *Receipt*, *AI Verdict*) plus AI Roast & Hype.
 
 ---
 
@@ -39,8 +42,9 @@ Your story is told through eight streamlined scenes:
 | Feature | Description |
 | :--- | :--- |
 | **⚔️ Code Battle** | Compare stats with fellow developers in a real-time showdown. |
-| **📊 Interactive Analytics** | High-fidelity charts and heatmaps that turn raw activity into visual stories. |
-| **📸 One-Click Export** | Export your identity card as a high-quality image for social sharing. |
+| **🎵 Built-in Soundtrack** | 3 switchable royalty-free tracks with play/pause, mute, and track picker. |
+| **🤖 AI Roast & Hype** | Personalized Groq-powered roasts and hype quotes with local caching and fallback. |
+| **📸 Multi-Card Export** | Export *Identity*, *365-Day Receipt*, or *AI Verdict* cards as 2x PNGs tinted to your top language. |
 | **🔐 Private Stats** | Optional GitHub OAuth to include your private repository data in your recap. |
 
 ---

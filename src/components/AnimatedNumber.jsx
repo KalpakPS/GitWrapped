@@ -17,7 +17,7 @@ export default function AnimatedNumber({ value, duration = 2, format = true, cla
 
   const displayValue = useTransform(springValue, (latest) => {
     const rounded = Math.round(latest);
-    return format ? rounded.toLocaleString() : rounded;
+    return format ? rounded.toLocaleString('en-US') : rounded;
   });
 
   useEffect(() => {

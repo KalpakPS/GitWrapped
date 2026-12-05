@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, History, Calendar, CheckCircle2, ChevronRight } from 'lucide-react';
+import { X, History, Calendar, CheckCircle2, ChevronRight } from 'lucide-react';
 import { patchNotes } from '../data/patchNotes';
 
 export default function PatchNotesModal({ isOpen, onClose }) {
@@ -66,7 +66,7 @@ export default function PatchNotesModal({ isOpen, onClose }) {
                     : 'border-white/10 group-hover:border-white/30'
                   }`}>
                     {idx === 0 ? (
-                      <Sparkles className="w-4 h-4 text-primary" />
+                      <CheckCircle2 className="w-4 h-4 text-primary" />
                     ) : (
                       <div className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-white" />
                     )}

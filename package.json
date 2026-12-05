@@ -1,10 +1,10 @@
 {
   "name": "gitwrapped",
   "private": true,
-  "version": "1.2.2",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev -- vite",
+    "dev": "wrangler pages dev --proxy 5173 -- vite --port 5173",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

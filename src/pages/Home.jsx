@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, Zap, Star, LogOut, ChevronRight } from 'lucide-react';
+import { Swords, X, Zap, Star, LogOut, ChevronRight } from 'lucide-react';
 import { Github } from '../components/Icons';
 import packageJson from '../../package.json';
 import PatchNotesModal from '../components/PatchNotesModal';
@@ -249,7 +249,7 @@ export default function Home() {
           className="group flex items-center gap-2 md:gap-3 px-4 py-2.5 md:px-6 md:py-3 rounded-xl bg-white/5 border border-white/10 hover:border-primary/50 transition-all hover:bg-white/10 cursor-pointer"
         >
           <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4 text-primary" />
+            <Swords className="w-3.5 h-3.5 md:w-4 md:h-4 text-primary" />
           </div>
           <div className="text-left">
             <p className="text-[8px] md:text-[9px] uppercase tracking-widest text-white/40 font-bold">New Feature</p>
@@ -284,7 +284,7 @@ export default function Home() {
 
               <div className="text-center mb-8">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 border border-primary/20">
-                  <Sparkles className="w-8 h-8 text-primary" />
+                  <Swords className="w-8 h-8 text-primary" />
                 </div>
                 <h2 className="text-2xl font-bold text-white mb-2">Initiate Battle</h2>
                 <p className="text-white/40 text-sm">Compare your yearly stats with a rival developer.</p>

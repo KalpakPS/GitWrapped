@@ -1,40 +1,141 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import DeveloperCard from '../DeveloperCard';
-import { Download, Share2, Flame, Sparkles } from 'lucide-react';
+import HoverGlowCard from '../HoverGlowCard';
+import {
+  Download,
+  Share2,
+  Flame,
+  Zap,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  Loader2,
+  Copy
+} from 'lucide-react';
 import { toPng } from 'html-to-image';
 import AIModal from '../AIModal';
 import { getAIGeneration } from '../../lib/github';
 
+const CARD_VARIANTS = [
+  { id: 'identity', label: 'Identity' },
+  { id: 'receipt', label: 'Receipt' },
+  { id: 'verdict', label: 'AI Verdict' },
+];
+
+const getStorageKey = (username) => `gitwrapped-ai:${(username || '').toLowerCase()}`;
+
+function readAiCache(username) {
+  try {
+    const raw = localStorage.getItem(getStorageKey(username));
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function Slide7Identity({ data }) {
   const cardRef = useRef(null);
+  const [variantIdx, setVariantIdx] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [aiModal, setAiModal] = useState({ isOpen: false, mode: 'roast' });
+  const [aiCache, setAiCache] = useState(() => readAiCache(data.username));
+  const [verdictMode, setVerdictMode] = useState('roast');
+  const [loadingVerdict, setLoadingVerdict] = useState(false);
+
+  const variant = CARD_VARIANTS[variantIdx].id;
+  const verdictQuote = aiCache[verdictMode] || '';
+
+  const buildStatsPayload = () => ({
+    commits: data.totalCommits,
+    pullRequests: data.totalPRs,
+    reviews: data.totalReviews || 0,
+    linesAdded: data.linesAdded || 0,
+    linesDeleted: data.linesDeleted || 0,
+    shortestCommit: data.commitStyle?.shortestMessage || '',
+    streak: data.longestStreak,
+    activeDays: data.contributionCalendar.filter(d => d.count > 0).length,
+    tier: data.gamified.tier,
+    archetype: data.gamified.class
+  });
+
+  const handleGenerateAI = async (mode, force = false) => {
+    setVerdictMode(mode);
+    if (!force && aiCache[mode]) {
+      return aiCache[mode];
+    }
+
+    const message = await getAIGeneration(data.username, buildStatsPayload(), mode);
+    setAiCache(prev => {
+      const next = { ...prev, [mode]: message };
+      try {
+        localStorage.setItem(getStorageKey(data.username), JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+    return message;
+  };
+
+  const selectVariantByIndex = async (nextIdx) => {
+    const normalized = ((nextIdx % CARD_VARIANTS.length) + CARD_VARIANTS.length) % CARD_VARIANTS.length;
+    setVariantIdx(normalized);
+    if (CARD_VARIANTS[normalized].id === 'verdict' && !aiCache[verdictMode] && !loadingVerdict) {
+      setLoadingVerdict(true);
+      try {
+        await handleGenerateAI(verdictMode);
+      } catch (err) {
+        console.error('Error preloading AI verdict:', err);
+      } finally {
+        setLoadingVerdict(false);
+      }
+    }
+  };
 
   const downloadCard = async () => {
-    if (cardRef.current === null) return;
-    
-    // Track download event
+    if (cardRef.current === null || downloading) return;
+    setDownloading(true);
+
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'download_card', {
-        'username': data.username
+        'username': data.username,
+        'variant': variant
       });
     }
 
     try {
-      const dataUrl = await toPng(cardRef.current, { 
+      const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
         pixelRatio: 2,
       });
       const link = document.createElement('a');
-      link.download = `gitwrapped-${data.username}.png`;
+      link.download = `gitwrapped-${data.username}-${variant}.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
       console.error('Error downloading card:', err);
+    } finally {
+      setDownloading(false);
     }
   };
 
+  const handleCopy = () => {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'share', {
+        'method': 'copy_link',
+        'content_type': 'recap',
+        'item_id': data.username
+      });
+    }
+
+    navigator.clipboard.writeText(`${window.location.origin}/results/${data.username}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   const handleShare = async () => {
-    // Track share event using standard GA4 "share" event
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'share', {
         'method': 'universal',
@@ -44,8 +145,8 @@ export default function Slide7Identity({ data }) {
     }
 
     const shareData = {
-      title: 'GitWrapped',
-      text: `✨ GitWrapped! I'm a ${data.gamified.class} wielding ${data.gamified.element.split(' ')[1]} with a Power Level of ${data.gamified.powerLevel.toLocaleString()}! Can you beat my ${data.gamified.tier} stats? 🚀💻`,
+      title: 'GitWrapped — Last 365 Days',
+      text: `GitWrapped (Last 365 Days): I'm ${data.gamified.class} (${data.gamified.tier} Tier) with ${data.totalCommits.toLocaleString()} commits and a ${data.longestStreak}-day streak.`,
       url: `${window.location.origin}/results/${data.username}`,
     };
 
@@ -56,34 +157,13 @@ export default function Slide7Identity({ data }) {
         console.error('Error sharing:', err);
       }
     } else {
-      // Fallback: Copy to clipboard
       handleCopy();
     }
   };
 
-  const [copied, setCopied] = React.useState(false);
-
-  const handleCopy = () => {
-    // Track copy event using standard GA4 "share" event
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', 'share', {
-        'method': 'copy_link',
-        'content_type': 'recap',
-        'item_id': data.username
-      });
-    }
-    
-    navigator.clipboard.writeText(`${window.location.origin}/results/${data.username}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const [aiModal, setAiModal] = React.useState({ isOpen: false, mode: 'roast' });
-
   const openAiModal = (mode) => {
     setAiModal({ isOpen: true, mode });
-    
-    // Track AI event
+
     if (typeof window.gtag === 'function') {
       window.gtag('event', `ai_${mode}`, {
         'username': data.username
@@ -91,121 +171,142 @@ export default function Slide7Identity({ data }) {
     }
   };
 
-  const handleGenerateAI = async (mode) => {
-    const stats = {
-      commits: data.totalCommits,
-      pullRequests: data.totalPRs,
-      streak: data.longestStreak,
-      activeDays: data.contributionCalendar.filter(d => d.count > 0).length,
-      tier: data.gamified.tier,
-      archetype: data.gamified.class
-    };
-    return await getAIGeneration(data.username, stats, mode);
-  };
-
   return (
-    <div className="slide-container !flex-col md:!flex-row items-center justify-center gap-4 md:gap-16 px-4 md:px-12 py-8 overflow-hidden">
-      <AIModal 
-        isOpen={aiModal.isOpen} 
-        mode={aiModal.mode} 
+    <div className="slide-container !flex-col lg:!flex-row items-center justify-start lg:justify-center gap-4 lg:gap-14 px-4 md:px-10 py-4 overflow-y-auto lg:overflow-hidden">
+      <AIModal
+        isOpen={aiModal.isOpen}
+        mode={aiModal.mode}
         username={data.username}
         onClose={() => setAiModal(prev => ({ ...prev, isOpen: false }))}
         onGenerate={handleGenerateAI}
       />
-      {/* Left Side: Card */}
+
+      {/* Left: Card Carousel Preview */}
       <motion.div
-        initial={{ opacity: 0, x: -50, rotate: -2 }}
-        animate={{ opacity: 1, x: 0, rotate: 0 }}
-        transition={{ duration: 1, type: "spring" }}
-        className="z-10 scale-[0.4] sm:scale-[0.55] md:scale-[0.75] lg:scale-[0.85] origin-center shrink-0"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="flex flex-col items-center gap-3 shrink-0"
       >
-        <div className="md:my-0 -my-35">
-           <DeveloperCard data={data} ref={cardRef} />
+        <div className="flex items-center gap-2 sm:gap-4">
+          <button
+            onClick={() => selectVariantByIndex(variantIdx - 1)}
+            aria-label="Previous card style"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          {/* Sized container so scaled 400x600 card never causes awkward negative margins */}
+          <div className="relative w-[220px] h-[330px] sm:w-[260px] sm:h-[390px] lg:w-[336px] lg:h-[504px] flex items-center justify-center">
+            <div className="scale-[0.55] sm:scale-[0.65] lg:scale-[0.84] origin-center">
+              <HoverGlowCard
+                glowColor={`${data.topRepos?.[0]?.languageColor || '#6366f1'}33`}
+                maxTilt={7}
+                className="rounded-[32px]"
+              >
+                <DeveloperCard
+                  data={data}
+                  variant={variant}
+                  theme="aura"
+                  aiQuote={verdictQuote}
+                  aiMode={verdictMode}
+                  ref={cardRef}
+                />
+              </HoverGlowCard>
+            </div>
+            {variant === 'verdict' && loadingVerdict && (
+              <div className="absolute inset-0 bg-black/50 backdrop-blur-xs rounded-3xl flex items-center justify-center">
+                <Loader2 className="w-7 h-7 text-primary animate-spin" />
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={() => selectVariantByIndex(variantIdx + 1)}
+            aria-label="Next card style"
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition-colors cursor-pointer shrink-0"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Variant Dots / Labels */}
+        <div className="flex items-center gap-1.5 bg-white/[0.06] border border-white/10 rounded-full p-1">
+          {CARD_VARIANTS.map((v, idx) => (
+            <button
+              key={v.id}
+              onClick={() => selectVariantByIndex(idx)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                variantIdx === idx
+                  ? 'bg-white text-black'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
         </div>
       </motion.div>
 
-      {/* Right Side: Content */}
-      <div className="flex flex-col items-center md:items-start text-center md:text-left max-w-md md:max-w-xl space-y-4 md:space-y-8 z-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.8 }}
-        >
-          <span className="text-primary uppercase tracking-[0.3em] font-bold text-[10px] md:text-xs mb-1 md:mb-4 block">Identity Forged</span>
-          <h2 className="text-2xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight mb-2 md:mb-4 shrink-0">You're a Regular Legend.</h2>
-          <p className="text-white/40 text-xs md:text-lg">Your card is ready. Download it or share it with your network to show off your journey.</p>
-        </motion.div>
+      {/* Right: Studio Controls */}
+      <div className="flex flex-col items-center lg:items-start text-center lg:text-left max-w-md w-full space-y-4 lg:space-y-6">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+            Save Your 365-Day Card
+          </h2>
+          <p className="text-white/55 text-xs md:text-sm">
+            Pick a card style, download it as a PNG, or generate your AI Roast &amp; Hype.
+          </p>
+        </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+        {/* Primary Export Actions */}
+        <div className="flex gap-3 w-full">
+          <button
             onClick={downloadCard}
-            className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold py-3 md:py-4 px-6 md:px-8 rounded-xl md:rounded-2xl text-sm md:text-base transition-colors hover:bg-white/90 cursor-pointer"
+            disabled={downloading}
+            className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold py-3.5 px-5 rounded-xl text-sm hover:bg-white/90 transition-colors cursor-pointer disabled:opacity-60"
           >
-            <Download className="w-4 h-4 md:w-5 md:h-5" />
-            Download
-          </motion.button>
-          
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            {downloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            {downloading ? 'Exporting…' : 'Download PNG'}
+          </button>
+
+          <button
             onClick={handleShare}
-            className="flex-1 flex items-center justify-center gap-2 bg-white/10 text-white border border-white/20 font-bold py-3 md:py-4 px-6 md:px-8 rounded-xl md:rounded-2xl text-sm md:text-base shrink-0 cursor-pointer hover:bg-white/20 transition-colors"
+            className="flex items-center justify-center gap-2 bg-white/10 text-white border border-white/15 font-semibold py-3.5 px-5 rounded-xl text-sm hover:bg-white/20 transition-colors cursor-pointer"
           >
-            <Share2 className="w-4 h-4 md:w-5 md:h-5" />
-            Share
-          </motion.button>
+            <Share2 className="w-4 h-4" />
+            <span>Share</span>
+          </button>
+
+          <button
+            onClick={handleCopy}
+            title="Copy link"
+            aria-label="Copy link"
+            className="flex items-center justify-center bg-white/10 text-white border border-white/15 p-3.5 rounded-xl hover:bg-white/20 transition-colors cursor-pointer"
+          >
+            {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+          </button>
         </div>
 
-        <div className="flex flex-row gap-3 md:gap-4 w-full">
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+        {/* AI Roast / Hype */}
+        <div className="flex gap-3 w-full pt-2 border-t border-white/10">
+          <button
             onClick={() => openAiModal('roast')}
-            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold py-3 md:py-4 px-3 md:px-8 rounded-xl md:rounded-2xl text-xs md:text-base transition-all hover:brightness-110 cursor-pointer shadow-lg shadow-orange-900/20"
+            className="flex-1 flex items-center justify-center gap-2 bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-200 font-semibold py-3 px-4 rounded-xl text-xs md:text-sm transition-colors cursor-pointer"
           >
-            <Flame className="w-4 h-4 md:w-5 md:h-5" />
-            Roast Me
-          </motion.button>
+            <Flame className="w-4 h-4 text-orange-400" />
+            AI Roast
+          </button>
 
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          <button
             onClick={() => openAiModal('hype')}
-            className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-primary text-white font-bold py-3 md:py-4 px-3 md:px-8 rounded-xl md:rounded-2xl text-xs md:text-base transition-all hover:brightness-110 cursor-pointer shadow-lg shadow-blue-900/20"
+            className="flex-1 flex items-center justify-center gap-2 bg-primary/15 hover:bg-primary/25 border border-primary/35 text-white font-semibold py-3 px-4 rounded-xl text-xs md:text-sm transition-colors cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 md:w-5 md:h-5" />
-            Hype Me
-          </motion.button>
+            <Zap className="w-4 h-4 text-primary" />
+            AI Hype
+          </button>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-          className="hidden md:flex flex-col gap-2 md:gap-4 w-full pt-4 md:pt-8 border-t border-white/10"
-        >
-          <div className="flex items-center gap-4 text-white/40">
-            <Share2 className="w-3 h-3 md:w-4 md:h-4" />
-            <span className="text-xs md:text-sm font-medium">Link:</span>
-          </div>
-          <div className="flex gap-2">
-            <input 
-              readOnly 
-              value={`${window.location.origin}/results/${data.username}`}
-              className="flex-1 bg-white/5 border border-white/10 rounded-lg md:rounded-xl px-3 py-1 md:px-4 md:py-2 text-[10px] md:text-sm text-white/60 outline-none"
-            />
-            <button 
-              onClick={handleCopy}
-              className={`px-3 py-1 md:px-4 md:py-2 rounded-lg md:rounded-xl text-xs md:text-sm transition-all cursor-pointer ${
-                copied ? 'bg-green-500 text-white' : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              {copied ? 'Copied!' : 'Copy'}
-            </button>
-          </div>
-        </motion.div>
       </div>
     </div>
   );

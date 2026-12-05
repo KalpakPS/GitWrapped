@@ -30,3 +30,8 @@ dist-ssr
 .dev.vars
 .env.local
 .env.*.local
+
+# Local agent skills
+.agents/
+.codex/
+skills-lock.json

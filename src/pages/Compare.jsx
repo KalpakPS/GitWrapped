@@ -1,28 +1,141 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getWrappedData, getAIGeneration } from '../lib/github';
-import { motion } from 'framer-motion';
-import { Swords, Trophy, Loader2, ArrowLeft, Radio, Download, Share2 } from 'lucide-react';
-import { Github } from '../components/Icons';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Swords,
+  Trophy,
+  Loader2,
+  ArrowLeft,
+  ArrowLeftRight,
+  Radio,
+  Download,
+  Share2,
+  RefreshCw,
+  Check,
+  ExternalLink
+} from 'lucide-react';
 import AnimatedNumber from '../components/AnimatedNumber';
 import BattleCard from '../components/BattleCard';
+import HoverGlowCard from '../components/HoverGlowCard';
 import { toPng } from 'html-to-image';
 
-const StatRow = ({ label, val1, val2 }) => {
-  const v1 = typeof val1 === 'number' ? val1 : 0;
-  const v2 = typeof val2 === 'number' ? val2 : 0;
+const getBattleCacheKey = (u1, u2) =>
+  `gitwrapped-battle:${(u1 || '').toLowerCase()}:${(u2 || '').toLowerCase()}`;
+
+function readBattleCache(u1, u2) {
+  try {
+    return localStorage.getItem(getBattleCacheKey(u1, u2)) || '';
+  } catch {
+    return '';
+  }
+}
+
+const BattleRoundRow = ({
+  round,
+  index,
+  c1,
+  c2,
+  user1,
+  user2,
+  isSelected,
+  onSelect
+}) => {
+  const { label, v1, v2, suffix = '' } = round;
+  const total = Math.max(1, v1 + v2);
+  const w1 = Math.round((v1 / total) * 100);
+  const w2 = 100 - w1;
   const winner = v1 > v2 ? 1 : v2 > v1 ? 2 : 0;
+  const diff = Math.abs(v1 - v2);
 
   return (
-    <div className="grid grid-cols-[1fr_80px_1fr] md:grid-cols-[1fr_120px_1fr] items-center py-3 md:py-4 border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors px-2 md:px-4 rounded-xl">
-      <div className={`text-right text-sm md:text-base ${winner === 1 ? 'text-primary font-bold' : 'text-white/60'}`}>
-        {typeof val1 === 'number' ? <AnimatedNumber value={val1} duration={3} /> : val1}
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.08 + index * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      onClick={onSelect}
+      className={`w-full text-left rounded-2xl border p-4 transition-colors cursor-pointer ${
+        isSelected
+          ? 'bg-white/[0.08] border-white/25'
+          : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+      }`}
+    >
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-2.5">
+        <div className="flex items-center gap-2">
+          <span
+            className={`text-base md:text-xl font-mono tabular-nums ${
+              winner === 1 ? 'text-white font-bold' : 'text-white/50'
+            }`}
+          >
+            <AnimatedNumber value={v1} duration={1.1} />
+            {suffix}
+          </span>
+          {winner === 1 && (
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{ backgroundColor: c1 }}
+            />
+          )}
+        </div>
+
+        <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-white/50 text-center">
+          {label}
+        </span>
+
+        <div className="flex items-center justify-end gap-2">
+          {winner === 2 && (
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{ backgroundColor: c2 }}
+            />
+          )}
+          <span
+            className={`text-base md:text-xl font-mono tabular-nums ${
+              winner === 2 ? 'text-white font-bold' : 'text-white/50'
+            }`}
+          >
+            <AnimatedNumber value={v2} duration={1.1} />
+            {suffix}
+          </span>
+        </div>
       </div>
-      <div className="text-center text-[7px] md:text-xs uppercase tracking-tighter md:tracking-widest text-white/30 font-black px-1">{label}</div>
-      <div className={`text-left text-sm md:text-base ${winner === 2 ? 'text-primary font-bold' : 'text-white/60'}`}>
-        {typeof val2 === 'number' ? <AnimatedNumber value={val2} duration={3} /> : val2}
+
+      {/* Bidirectional Tug-of-War Bar */}
+      <div className="h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 bg-white/10">
+        <motion.div
+          initial={{ width: '50%' }}
+          animate={{ width: `${Math.max(4, w1)}%` }}
+          transition={{ delay: 0.2 + index * 0.05, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full rounded-l-full"
+          style={{ backgroundColor: winner === 1 ? c1 : 'rgba(255,255,255,0.22)' }}
+        />
+        <motion.div
+          initial={{ width: '50%' }}
+          animate={{ width: `${Math.max(4, w2)}%` }}
+          transition={{ delay: 0.2 + index * 0.05, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full rounded-r-full"
+          style={{ backgroundColor: winner === 2 ? c2 : 'rgba(255,255,255,0.22)' }}
+        />
       </div>
-    </div>
+
+      <AnimatePresence>
+        {isSelected && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <p className="text-xs font-mono text-white/60 pt-3 mt-3 border-t border-white/10 text-center">
+              {winner === 0
+                ? `Dead even at ${v1.toLocaleString('en-US')}${suffix} each.`
+                : `@${winner === 1 ? user1 : user2} takes this round by ${diff.toLocaleString('en-US')}${suffix} (${winner === 1 ? w1 : w2}% share).`}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.button>
   );
 };
 
@@ -33,12 +146,23 @@ export default function Compare() {
   const [data2, setData2] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [commentary, setCommentary] = useState('');
+  const [selectedRound, setSelectedRound] = useState(0);
+  const [commentary, setCommentary] = useState(() => readBattleCache(user1, user2));
   const [isGeneratingCommentary, setIsGeneratingCommentary] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
-  const cardRef = React.useRef(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showRematch, setShowRematch] = useState(false);
+  const [newOpponent1, setNewOpponent1] = useState(user1 || '');
+  const [newOpponent2, setNewOpponent2] = useState(user2 || '');
+  const cardRef = useRef(null);
 
   useEffect(() => {
+    setLoading(true);
+    setError(null);
+    setCommentary(readBattleCache(user1, user2));
+    setNewOpponent1(user1 || '');
+    setNewOpponent2(user2 || '');
+
     const fetchAll = async () => {
       try {
         const [d1, d2] = await Promise.all([
@@ -48,7 +172,6 @@ export default function Compare() {
         setData1(d1);
         setData2(d2);
 
-        // Track success
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'view_battle_success', {
             'user1': user1,
@@ -59,7 +182,6 @@ export default function Compare() {
         console.error(err);
         setError(err.message || 'Failed to fetch comparison data');
 
-        // Track error
         if (typeof window.gtag === 'function') {
           window.gtag('event', 'view_battle_error', {
             'user1': user1,
@@ -71,49 +193,79 @@ export default function Compare() {
         setLoading(false);
       }
     };
+
     fetchAll();
   }, [user1, user2]);
 
-  useEffect(() => {
-    if (data1 && data2 && !commentary && !isGeneratingCommentary) {
-      const fetchCommentary = async () => {
-        setIsGeneratingCommentary(true);
-        try {
-          const stats1 = {
-            username: user1,
-            tier: data1.gamified.tier,
-            archetype: data1.gamified.class,
-            commits: data1.totalCommits,
-            pullRequests: data1.totalPRs,
-            streak: data1.longestStreak,
-            power: data1.gamified.powerLevel
-          };
-          const stats2 = {
-            username: user2,
-            tier: data2.gamified.tier,
-            archetype: data2.gamified.class,
-            commits: data2.totalCommits,
-            pullRequests: data2.totalPRs,
-            streak: data2.longestStreak,
-            power: data2.gamified.powerLevel
-          };
-          const msg = await getAIGeneration(user1, {}, 'battle', stats1, stats2);
-          setCommentary(msg);
-        } catch (err) {
-          console.error('Commentary error:', err);
-        } finally {
-          setIsGeneratingCommentary(false);
-        }
+  const generateCommentary = useCallback(async (force = false) => {
+    if (!data1 || !data2) return;
+    if (!force) {
+      const cached = readBattleCache(user1, user2);
+      if (cached) {
+        setCommentary(cached);
+        return;
+      }
+    }
+
+    setIsGeneratingCommentary(true);
+    try {
+      const stats1 = {
+        username: user1,
+        tier: data1.gamified.tier,
+        archetype: data1.gamified.class,
+        commits: data1.totalCommits,
+        pullRequests: data1.totalPRs,
+        reviews: data1.totalReviews || 0,
+        streak: data1.longestStreak,
+        power: data1.gamified.powerLevel
       };
-      fetchCommentary();
+      const stats2 = {
+        username: user2,
+        tier: data2.gamified.tier,
+        archetype: data2.gamified.class,
+        commits: data2.totalCommits,
+        pullRequests: data2.totalPRs,
+        reviews: data2.totalReviews || 0,
+        streak: data2.longestStreak,
+        power: data2.gamified.powerLevel
+      };
+      const msg = await getAIGeneration(user1, {}, 'battle', stats1, stats2);
+      setCommentary(msg);
+      try {
+        localStorage.setItem(getBattleCacheKey(user1, user2), msg);
+      } catch {
+        // Ignore storage quota errors
+      }
+    } catch (err) {
+      console.error('Commentary error:', err);
+    } finally {
+      setIsGeneratingCommentary(false);
     }
   }, [data1, data2, user1, user2]);
 
+  useEffect(() => {
+    if (data1 && data2 && !commentary && !isGeneratingCommentary) {
+      generateCommentary(false);
+    }
+  }, [data1, data2, commentary, isGeneratingCommentary, generateCommentary]);
+
+  const rounds = useMemo(() => {
+    if (!data1 || !data2) return [];
+    return [
+      { label: 'Commits', v1: data1.totalCommits, v2: data2.totalCommits },
+      { label: 'Pull Requests', v1: data1.totalPRs, v2: data2.totalPRs },
+      { label: 'Code Reviews', v1: data1.totalReviews || 0, v2: data2.totalReviews || 0 },
+      { label: 'Issues', v1: data1.totalIssues, v2: data2.totalIssues },
+      { label: 'Best Streak', v1: data1.longestStreak, v2: data2.longestStreak, suffix: 'd' },
+      { label: 'Repos Touched', v1: data1.totalReposContributedTo, v2: data2.totalReposContributedTo },
+      { label: 'Power Score', v1: data1.gamified.powerLevel, v2: data2.gamified.powerLevel },
+    ];
+  }, [data1, data2]);
+
   const handleDownload = async () => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || isDownloading) return;
     setIsDownloading(true);
-    
-    // Track download event
+
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'download_battle_result', {
         'user1': user1,
@@ -122,10 +274,9 @@ export default function Compare() {
     }
 
     try {
-      const dataUrl = await toPng(cardRef.current, { 
+      const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
         pixelRatio: 2,
-        backgroundColor: null,
       });
       const link = document.createElement('a');
       link.download = `codebattle-${user1}-vs-${user2}.png`;
@@ -140,17 +291,31 @@ export default function Compare() {
 
   const handleShare = async () => {
     const shareData = {
-      title: 'Code Battle Result',
-      text: `🔥 Code Battle! @${user1} vs @${user2}. Check out who won! #GitWrapped`,
+      title: `Code Battle: @${user1} vs @${user2}`,
+      text: `GitWrapped Code Battle: @${user1} vs @${user2} over the last 365 days.`,
       url: window.location.href,
     };
 
     if (navigator.share) {
       try {
         await navigator.share(shareData);
+        return;
       } catch (err) {
         console.error('Error sharing:', err);
       }
+    }
+    navigator.clipboard.writeText(window.location.href);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleRematch = (e) => {
+    e.preventDefault();
+    const u1 = newOpponent1.trim();
+    const u2 = newOpponent2.trim();
+    if (u1 && u2) {
+      setShowRematch(false);
+      navigate(`/compare/${encodeURIComponent(u1)}/${encodeURIComponent(u2)}`);
     }
   };
 
@@ -158,8 +323,8 @@ export default function Compare() {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white">
         <div className="wrapped-bg" />
-        <Loader2 className="w-12 h-12 text-primary animate-spin" />
-        <p className="mt-4 text-white/40 font-mono text-sm animate-pulse">Initializing combat simulation...</p>
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="mt-4 text-white/50 font-mono text-sm">Loading matchup...</p>
       </div>
     );
   }
@@ -169,9 +334,14 @@ export default function Compare() {
       <div className="min-h-screen bg-black flex flex-col items-center justify-center p-6 text-center text-white">
         <div className="wrapped-bg" />
         <div className="glass p-8 rounded-3xl border border-white/10 max-w-md w-full">
-          <h2 className="text-xl font-bold mb-4">Battle Interrupted</h2>
-          <p className="text-white/40 mb-8">{error || 'Could not fetch data for both users.'}</p>
-          <button onClick={() => navigate('/')} className="w-full py-3 bg-white text-black font-bold rounded-xl cursor-pointer">Go Home</button>
+          <h2 className="text-xl font-bold mb-3">Battle Interrupted</h2>
+          <p className="text-white/55 text-sm mb-6">{error || 'Could not fetch data for both users.'}</p>
+          <button
+            onClick={() => navigate('/')}
+            className="w-full py-3 bg-white text-black font-bold rounded-xl cursor-pointer"
+          >
+            Go Home
+          </button>
         </div>
       </div>
     );
@@ -179,181 +349,337 @@ export default function Compare() {
 
   const p1 = data1.gamified.powerLevel;
   const p2 = data2.gamified.powerLevel;
+  const c1 = data1.topRepos?.[0]?.languageColor || '#6366f1';
+  const c2 = data2.topRepos?.[0]?.languageColor || '#38bdf8';
+  const roundsWon1 = rounds.filter(r => r.v1 > r.v2).length;
+  const roundsWon2 = rounds.filter(r => r.v2 > r.v1).length;
+  const totalPower = Math.max(1, p1 + p2);
+  const powerPct1 = Math.round((p1 / totalPower) * 100);
   const ultimateWinner = p1 > p2 ? data1 : data2;
 
   return (
-    <main className="min-h-screen p-4 md:p-12 lg:p-24 bg-black relative text-white">
+    <main className="min-h-screen px-4 py-6 md:p-10 lg:p-14 bg-black relative text-white">
       <div className="wrapped-bg" />
 
-      <button
-        onClick={() => navigate('/')}
-        className="absolute top-4 left-4 md:top-8 md:right-auto md:left-8 flex items-center gap-2 text-white/40 hover:text-white transition-colors z-50 cursor-pointer text-sm font-bold uppercase tracking-widest"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back
-      </button>
-
-      <div className="max-w-4xl mx-auto z-10 relative">
-        <header className="text-center mb-16 mt-16 md:mt-0">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="inline-flex items-center gap-4 px-6 py-3 rounded-full bg-white/10 border border-white/20 mb-8"
+      <div className="max-w-4xl mx-auto z-10 relative space-y-10 md:space-y-14">
+        {/* Top Action Bar */}
+        <div className="flex items-center justify-between gap-3">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 text-white/55 hover:text-white transition-colors cursor-pointer text-xs font-mono uppercase tracking-widest"
           >
-            <Swords className="w-6 h-6 text-primary" />
-            <h1 className="text-xl font-bold uppercase tracking-widest">Code Battle</h1>
-          </motion.div>
-          <p className="text-white/40 max-w-lg mx-auto">Two developers. One year of code. The ultimate comparison.</p>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Home</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate(`/compare/${encodeURIComponent(user2)}/${encodeURIComponent(user1)}`)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-white/80 transition-colors cursor-pointer"
+              title="Swap sides"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Swap</span>
+            </button>
+
+            <button
+              onClick={() => setShowRematch(r => !r)}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-white/80 transition-colors cursor-pointer"
+            >
+              <Swords className="w-3.5 h-3.5 text-primary" />
+              <span>New Match</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Inline Rematch Form */}
+        <AnimatePresence>
+          {showRematch && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              onSubmit={handleRematch}
+              className="overflow-hidden"
+            >
+              <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <input
+                  value={newOpponent1}
+                  onChange={e => setNewOpponent1(e.target.value)}
+                  placeholder="First GitHub username"
+                  className="flex-1 bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-primary"
+                />
+                <span className="text-xs font-mono text-white/40 text-center">VS</span>
+                <input
+                  value={newOpponent2}
+                  onChange={e => setNewOpponent2(e.target.value)}
+                  placeholder="Second GitHub username"
+                  className="flex-1 bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white outline-none focus:border-primary"
+                />
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-white text-black font-bold text-sm hover:bg-white/90 transition-colors cursor-pointer"
+                >
+                  Fight
+                </button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        {/* Header */}
+        <header className="text-center space-y-2">
+          <h1 className="text-3xl md:text-6xl font-bold tracking-tight">
+            @{data1.username} <span className="text-white/35 font-normal">vs</span> @{data2.username}
+          </h1>
+          <p className="text-white/55 text-sm md:text-base">
+            Last 365 days head-to-head. Tap any round to inspect the margin.
+          </p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-24">
-          {/* User 1 Card */}
-          <motion.div
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className={`glass p-8 rounded-3xl border transition-colors ${p1 >= p2 ? 'border-primary shadow-[0_0_30px_rgba(99,102,241,0.2)]' : 'border-white/10'}`}
-          >
-            <img src={data1.avatarUrl} alt={user1} className="w-24 h-24 rounded-full mx-auto mb-6 border-4 border-white/5" />
-            <h2 className="text-2xl font-bold text-center mb-2">@{data1.username}</h2>
-            <div className={`text-center px-4 py-1 rounded-full inline-block mx-auto mb-2 w-full text-sm font-bold ${p1 >= p2 ? 'text-primary' : 'text-white/40'}`}>
-              {data1.gamified.tier}
-            </div>
-            <div className="text-center text-[10px] uppercase tracking-widest text-white/20">{data1.gamified.class}</div>
-          </motion.div>
-
-          {/* User 2 Card */}
-          <motion.div
-            initial={{ x: 20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className={`glass p-8 rounded-3xl border transition-colors ${p2 >= p1 ? 'border-primary shadow-[0_0_30px_rgba(99,102,241,0.2)]' : 'border-white/10'}`}
-          >
-            <img src={data2.avatarUrl} alt={user2} className="w-24 h-24 rounded-full mx-auto mb-6 border-4 border-white/5" />
-            <h2 className="text-2xl font-bold text-center mb-2">@{data2.username}</h2>
-            <div className={`text-center px-4 py-1 rounded-full inline-block mx-auto mb-2 w-full text-sm font-bold ${p2 >= p1 ? 'text-primary' : 'text-white/40'}`}>
-              {data2.gamified.tier}
-            </div>
-            <div className="text-center text-[10px] uppercase tracking-widest text-white/20">{data2.gamified.class}</div>
-          </motion.div>
-        </div>
-
-        <div className="glass p-4 md:p-8 rounded-[30px] md:rounded-[40px] border border-white/10 space-y-1">
-          <StatRow label="Commits" val1={data1.totalCommits} val2={data2.totalCommits} />
-          <StatRow label="PRs" val1={data1.totalPRs} val2={data2.totalPRs} />
-          <StatRow label="Issues" val1={data1.totalIssues} val2={data2.totalIssues} />
-          <StatRow label="Streak" val1={data1.longestStreak} val2={data2.longestStreak} />
-          <StatRow label="Repos" val1={data1.totalReposContributedTo} val2={data2.totalReposContributedTo} />
-          <StatRow label="Power" val1={data1.gamified.powerLevel} val2={data2.gamified.powerLevel} />
-        </div>
-
-        {(isGeneratingCommentary || commentary) && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mt-12 p-6 md:p-8 glass rounded-3xl border border-white/5 relative overflow-hidden"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <div className="relative">
-                <Radio className={`w-4 h-4 ${isGeneratingCommentary ? 'text-primary animate-pulse' : 'text-primary/40'}`} />
-                {isGeneratingCommentary && <div className="absolute inset-0 bg-primary/20 blur-sm rounded-full animate-pulse" />}
+        {/* Fighter Arena */}
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
+            {/* Player 1 */}
+            <HoverGlowCard
+              glowColor={`${c1}35`}
+              maxTilt={5}
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-3xl border p-6 flex items-center gap-4"
+              style={{
+                borderColor: p1 >= p2 ? `${c1}77` : 'rgba(255,255,255,0.1)',
+                background: `radial-gradient(circle at 15% 20%, ${c1}22 0%, transparent 65%), rgba(255,255,255,0.03)`
+              }}
+            >
+              <div className="relative z-10 shrink-0">
+                <img
+                  src={data1.avatarUrl}
+                  alt={user1}
+                  className="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-white/20 object-cover"
+                />
+                {p1 > p2 && (
+                  <div className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg">
+                    <Trophy className="w-3.5 h-3.5" />
+                  </div>
+                )}
               </div>
-              <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-white/40">AI Commentary</span>
+              <div className="relative z-10 min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg md:text-xl font-bold truncate">@{data1.username}</h2>
+                  <button
+                    onClick={() => navigate(`/results/${encodeURIComponent(data1.username)}`)}
+                    title={`View @${data1.username}'s Wrapped`}
+                    className="text-white/35 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <p className="text-xs text-white/60">{data1.gamified.class} · {data1.gamified.tier}</p>
+                <p className="text-xl md:text-2xl font-mono font-bold tabular-nums mt-2" style={{ color: c1 }}>
+                  <AnimatedNumber value={p1} duration={1.1} /> <span className="text-xs font-normal text-white/45">PTS</span>
+                </p>
+              </div>
+            </HoverGlowCard>
+
+            {/* Center Scoreboard */}
+            <div className="flex md:flex-col items-center justify-center gap-1.5 px-3 py-2">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/40">
+                Rounds
+              </span>
+              <div className="text-2xl md:text-3xl font-mono font-bold tabular-nums tracking-tight">
+                {roundsWon1} <span className="text-white/30">–</span> {roundsWon2}
+              </div>
             </div>
 
-            {isGeneratingCommentary ? (
-              <div className="flex items-center gap-3 py-2">
-                <Loader2 className="w-4 h-4 text-primary animate-spin" />
-                <p className="text-sm md:text-base text-white/30 font-mono animate-pulse">Analyzing combat patterns...</p>
+            {/* Player 2 */}
+            <HoverGlowCard
+              glowColor={`${c2}35`}
+              maxTilt={5}
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-3xl border p-6 flex items-center md:flex-row-reverse gap-4 md:text-right"
+              style={{
+                borderColor: p2 >= p1 ? `${c2}77` : 'rgba(255,255,255,0.1)',
+                background: `radial-gradient(circle at 85% 20%, ${c2}22 0%, transparent 65%), rgba(255,255,255,0.03)`
+              }}
+            >
+              <div className="relative z-10 shrink-0">
+                <img
+                  src={data2.avatarUrl}
+                  alt={user2}
+                  className="w-16 h-16 md:w-20 md:h-20 rounded-full border-2 border-white/20 object-cover"
+                />
+                {p2 > p1 && (
+                  <div className="absolute -top-1.5 -right-1.5 w-7 h-7 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg">
+                    <Trophy className="w-3.5 h-3.5" />
+                  </div>
+                )}
               </div>
-            ) : (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-sm md:text-lg text-white/90 font-medium leading-relaxed italic"
+              <div className="relative z-10 min-w-0 flex-1">
+                <div className="flex items-center md:justify-end gap-2">
+                  <h2 className="text-lg md:text-xl font-bold truncate">@{data2.username}</h2>
+                  <button
+                    onClick={() => navigate(`/results/${encodeURIComponent(data2.username)}`)}
+                    title={`View @${data2.username}'s Wrapped`}
+                    className="text-white/35 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <p className="text-xs text-white/60">{data2.gamified.class} · {data2.gamified.tier}</p>
+                <p className="text-xl md:text-2xl font-mono font-bold tabular-nums mt-2" style={{ color: c2 }}>
+                  <AnimatedNumber value={p2} duration={1.1} /> <span className="text-xs font-normal text-white/45">PTS</span>
+                </p>
+              </div>
+            </HoverGlowCard>
+          </div>
+
+          {/* Overall Power Tug-of-War */}
+          <div className="space-y-1.5 px-1">
+            <div className="h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 bg-white/10">
+              <motion.div
+                initial={{ width: '50%' }}
+                animate={{ width: `${powerPct1}%` }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full rounded-l-full"
+                style={{ backgroundColor: c1 }}
+              />
+              <motion.div
+                initial={{ width: '50%' }}
+                animate={{ width: `${100 - powerPct1}%` }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full rounded-r-full"
+                style={{ backgroundColor: c2 }}
+              />
+            </div>
+            <div className="flex justify-between text-[11px] font-mono text-white/45">
+              <span>@{data1.username} ({powerPct1}%)</span>
+              <span>@{data2.username} ({100 - powerPct1}%)</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Round-by-Round Breakdown */}
+        <section className="space-y-3">
+          {rounds.map((round, idx) => (
+            <BattleRoundRow
+              key={round.label}
+              round={round}
+              index={idx}
+              c1={c1}
+              c2={c2}
+              user1={data1.username}
+              user2={data2.username}
+              isSelected={selectedRound === idx}
+              onSelect={() => setSelectedRound(prev => (prev === idx ? -1 : idx))}
+            />
+          ))}
+        </section>
+
+        {/* AI Commentary + Verdict */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-white/50">
+                  <Radio className={`w-4 h-4 ${isGeneratingCommentary ? 'text-primary animate-pulse' : 'text-primary'}`} />
+                  <span>AI Commentary</span>
+                </div>
+                {!isGeneratingCommentary && (
+                  <button
+                    onClick={() => generateCommentary(true)}
+                    title="Regenerate commentary"
+                    className="text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {isGeneratingCommentary ? (
+                <div className="flex items-center gap-3 py-4">
+                  <Loader2 className="w-4 h-4 text-primary animate-spin" />
+                  <p className="text-sm text-white/45 font-mono">Analyzing matchup...</p>
+                </div>
+              ) : (
+                <p className="text-sm md:text-base text-white/85 leading-relaxed">
+                  “{commentary || 'Commentary unavailable.'}”
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-primary/30 bg-primary/[0.06] p-6 flex flex-col justify-between text-left">
+            <div className="flex items-center gap-2.5 text-primary mb-3">
+              <Trophy className="w-5 h-5" />
+              <span className="text-xs font-mono uppercase tracking-widest">Final Verdict</span>
+            </div>
+            <div>
+              <h3 className="text-2xl md:text-3xl font-bold text-white leading-tight">
+                {p1 === p2
+                  ? 'Deadlocked Draw'
+                  : `@${ultimateWinner.username} takes the crown`}
+              </h3>
+              <p className="text-xs md:text-sm text-white/60 mt-2">
+                {p1 === p2
+                  ? 'Both developers finished with identical power scores.'
+                  : `Won ${Math.max(roundsWon1, roundsWon2)} of ${rounds.length} rounds with a ${Math.abs(p1 - p2).toLocaleString('en-US')}-point power lead.`}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Shareable Match Report Studio */}
+        <section className="pt-8 border-t border-white/10 flex flex-col items-center space-y-6">
+          <div className="text-center space-y-1.5">
+            <h3 className="text-2xl md:text-3xl font-bold">Share the Match Report</h3>
+            <p className="text-white/50 text-sm">
+              Download the 2x PNG scorecard or copy the battle link.
+            </p>
+          </div>
+
+          {/* Sized preview wrapper */}
+          <div className="w-[320px] h-[240px] sm:w-[520px] sm:h-[390px] md:w-[680px] md:h-[510px] lg:w-[800px] lg:h-[600px] flex items-center justify-center">
+            <div className="scale-[0.4] sm:scale-[0.65] md:scale-[0.85] lg:scale-100 origin-center">
+              <HoverGlowCard
+                glowColor={`${p1 >= p2 ? c1 : c2}30`}
+                maxTilt={5}
+                className="rounded-[36px]"
               >
-                "{commentary}"
-              </motion.p>
-            )}
-
-            <div className="absolute top-0 right-0 p-4">
-              <div className="w-1.5 h-1.5 rounded-full bg-primary/20" />
-            </div>
-          </motion.div>
-        )}
-
-        <motion.div
-          initial={{ y: 50, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-12 md:mt-24 p-8 md:p-12 glass rounded-[30px] md:rounded-[40px] border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent text-center"
-        >
-          <Trophy className="w-12 h-12 md:w-16 md:h-16 text-primary mx-auto mb-4 md:mb-6" />
-          <h3 className="text-2xl md:text-4xl font-bold mb-4">The Verdict</h3>
-          <p className="text-sm md:text-xl text-white/80 leading-relaxed mb-6 md:mb-8 text-center">
-            Based on the sheer volume of commits and the absolute power levels computed...<br />
-            <span className="text-primary font-black uppercase text-xl md:text-3xl italic break-words block mt-4">
-              {p1 === p2 ? "It's a legendary draw!" : `${ultimateWinner.username} dominates the terminal.`}
-            </span>
-          </p>
-          <p className="text-white/40 italic text-xs md:text-base text-center">
-            {p1 > p2
-              ? `${user1} is probably typing right now while ${user2} is "documenting".`
-              : `${user2} is clearly a machine disguised as a human.`}
-          </p>
-        </motion.div>
-
-        {/* Share Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8 }}
-          className="mt-12 md:mt-24 pt-12 md:pt-24 border-t border-white/5 flex flex-col items-center px-4"
-        >
-          <div className="text-center mb-12">
-            <h3 className="text-xl md:text-3xl font-bold mb-4">Share Your Victory</h3>
-            <p className="text-white/40 text-sm md:text-base">Download the official match report and show the world who's the 10x developer.</p>
-          </div>
-
-          {/* Card preview - responsive scaling */}
-          <div className="relative mb-8 md:mb-12 w-full flex justify-center h-[210px] md:h-[500px] lg:h-[620px] overflow-hidden">
-            <div className="absolute top-0 origin-top scale-[0.33] md:scale-[0.8] lg:scale-100 rounded-[40px] border border-white/10 shadow-2xl overflow-hidden">
-               <BattleCard 
-                 ref={cardRef}
-                 user1={user1}
-                 user2={user2}
-                 data1={data1}
-                 data2={data2}
-               />
+                <BattleCard
+                  ref={cardRef}
+                  user1={user1}
+                  user2={user2}
+                  data1={data1}
+                  data2={data2}
+                />
+              </HoverGlowCard>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
-             <button 
-               onClick={handleDownload}
-               disabled={isDownloading}
-               className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold py-3 px-6 sm:py-4 sm:px-8 rounded-xl sm:rounded-2xl hover:scale-105 transition-all cursor-pointer shadow-lg shadow-white/5 disabled:opacity-50 text-sm sm:text-base"
-             >
-               {isDownloading ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" /> : <Download className="w-4 h-4 sm:w-5 sm:h-5" />}
-               {isDownloading ? 'Generating...' : 'Download Card'}
-             </button>
-             
-             <button 
-               onClick={handleShare}
-               className="flex-1 flex items-center justify-center gap-2 bg-white/10 text-white font-bold py-3 px-6 sm:py-4 sm:px-8 rounded-xl sm:rounded-2xl hover:scale-105 transition-all cursor-pointer shadow-lg border border-white/10 text-sm sm:text-base"
-             >
-               <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
-               Share Link
-             </button>
+          <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
+            <button
+              onClick={handleDownload}
+              disabled={isDownloading}
+              className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold py-3.5 px-6 rounded-xl hover:bg-white/90 transition-colors cursor-pointer disabled:opacity-50 text-sm"
+            >
+              {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {isDownloading ? 'Exporting...' : 'Download PNG'}
+            </button>
+
+            <button
+              onClick={handleShare}
+              className="flex-1 flex items-center justify-center gap-2 bg-white/10 text-white border border-white/15 font-semibold py-3.5 px-6 rounded-xl hover:bg-white/20 transition-colors cursor-pointer text-sm"
+            >
+              {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+              {copiedLink ? 'Link Copied' : 'Share Battle'}
+            </button>
           </div>
-        </motion.div>
+        </section>
       </div>
-
-      <footer className="mt-12 md:mt-24 text-center py-12 flex flex-col items-center gap-6">
-        <button
-          onClick={() => navigate('/')}
-          className="px-8 py-3 bg-white text-black font-bold rounded-xl hover:scale-105 transition-transform cursor-pointer"
-        >
-          Create your own Wrapped
-        </button>
-      </footer>
     </main>
   );
 }
