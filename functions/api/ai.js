@@ -189,36 +189,71 @@ Commentate.
     });
   };
 
+  const fetchAvailableChatModels = async () => {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/models', {
+        headers: { 'Authorization': `Bearer ${apiKey}` }
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      const nonChatPattern = /(whisper|guard|safeguard|orpheus|tts|playai|distil-whisper|embedding)/i;
+      return (data.data || [])
+        .map(m => m.id)
+        .filter(id => id && !nonChatPattern.test(id));
+    } catch {
+      return [];
+    }
+  };
+
   try {
-    // Active Groq Free-Tier Model Rotation
-    const models = [
+    const defaultModels = [
+      'openai/gpt-oss-120b',
+      'qwen/qwen3.8-27b',
+      'openai/gpt-oss-20b',
       'llama-3.3-70b-versatile',
-      'meta-llama/llama-4-scout-17b-16e-instruct',
-      'qwen/qwen3-32b',
       'llama-3.1-8b-instant'
     ];
+    const envModels = typeof env.GROQ_MODELS === 'string'
+      ? env.GROQ_MODELS.split(',').map(m => m.trim()).filter(Boolean)
+      : [];
+    const preferredModels = envModels.length > 0 ? envModels : defaultModels;
 
     let response;
     let success = false;
     let lastError = null;
+    const tried = new Set();
 
-    for (const model of models) {
-      response = await callGroq(model);
+    const tryModels = async (modelList) => {
+      for (const model of modelList) {
+        if (tried.has(model)) continue;
+        tried.add(model);
 
-      if (response.ok) {
-        success = true;
-        break;
+        response = await callGroq(model);
+
+        if (response.ok) {
+          success = true;
+          return;
+        }
+
+        if (response.status === 429) {
+          console.warn(`[AI] Model ${model} rate-limited. Trying next in rotation...`);
+          lastError = 'Rate limited across all models';
+          continue;
+        }
+
+        const errData = await response.json().catch(() => ({}));
+        lastError = errData.error?.message || `HTTP ${response.status}`;
+        console.error(`[AI] Model ${model} failed:`, lastError);
       }
+    };
 
-      if (response.status === 429) {
-        console.warn(`[AI] Model ${model} rate-limited. Trying next in rotation...`);
-        lastError = 'Rate limited across all models';
-        continue;
+    await tryModels(preferredModels);
+
+    if (!success) {
+      const discovered = await fetchAvailableChatModels();
+      if (discovered.length > 0) {
+        await tryModels(discovered);
       }
-
-      const errData = await response.json().catch(() => ({}));
-      lastError = errData.error?.message || `HTTP ${response.status}`;
-      console.error(`[AI] Model ${model} failed:`, lastError);
     }
 
     if (!success) {
