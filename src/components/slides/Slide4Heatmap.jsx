@@ -53,6 +53,20 @@ export default function Slide4Heatmap({ data }) {
     weeks.push(contributionCalendar.slice(i, i + 7));
   }
 
+  const getWeekMonth = (week) => {
+    const firstDate = week?.[0]?.date;
+    if (!firstDate) return '';
+    return new Date(`${firstDate}T00:00:00`).toLocaleDateString('en-US', { month: 'short' });
+  };
+
+  const monthLabels = weeks.map((week, i) => {
+    const month = getWeekMonth(week);
+    const prevMonth = i > 0 ? getWeekMonth(weeks[i - 1]) : '';
+    const nextMonth = i < weeks.length - 1 ? getWeekMonth(weeks[i + 1]) : '';
+    if (i === 0 && nextMonth && nextMonth !== month) return '';
+    return month !== prevMonth ? month : '';
+  });
+
   const getColor = (count) => {
     if (count === 0) return 'rgba(255, 255, 255, 0.03)';
     if (count < 2) return 'rgba(99, 102, 241, 0.2)';
@@ -82,9 +96,16 @@ export default function Slide4Heatmap({ data }) {
         onTouchEnd={() => { pausedRef.current = false; }}
         className="w-full max-w-4xl overflow-x-auto pb-6 px-4 custom-scrollbar"
       >
-        <div className="flex gap-1 items-end min-w-max">
+        <div className="flex gap-1 items-start min-w-max">
           {weeks.map((week, i) => (
             <div key={i} className="flex flex-col gap-1 shrink-0">
+              <div className="h-4 relative mb-1">
+                {monthLabels[i] && (
+                  <span className="absolute left-0 top-0 text-[10px] md:text-xs font-mono text-white/45 whitespace-nowrap">
+                    {monthLabels[i]}
+                  </span>
+                )}
+              </div>
               {week.map((day, j) => (
                 <motion.div
                   key={`${i}-${j}`}

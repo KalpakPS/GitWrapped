@@ -22,17 +22,29 @@ const CARD_VARIANTS = [
   { id: 'verdict', label: 'AI Verdict' },
 ];
 
+const getStorageKey = (username) => `gitwrapped-ai:${(username || '').toLowerCase()}`;
+
+function readAiCache(username) {
+  try {
+    const raw = localStorage.getItem(getStorageKey(username));
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function Slide7Identity({ data }) {
   const cardRef = useRef(null);
   const [variantIdx, setVariantIdx] = useState(0);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [aiModal, setAiModal] = useState({ isOpen: false, mode: 'roast' });
-  const [verdictQuote, setVerdictQuote] = useState('');
+  const [aiCache, setAiCache] = useState(() => readAiCache(data.username));
   const [verdictMode, setVerdictMode] = useState('roast');
   const [loadingVerdict, setLoadingVerdict] = useState(false);
 
   const variant = CARD_VARIANTS[variantIdx].id;
+  const verdictQuote = aiCache[verdictMode] || '';
 
   const buildStatsPayload = () => ({
     commits: data.totalCommits,
@@ -43,17 +55,29 @@ export default function Slide7Identity({ data }) {
     archetype: data.gamified.class
   });
 
-  const handleGenerateAI = async (mode) => {
-    const message = await getAIGeneration(data.username, buildStatsPayload(), mode);
-    setVerdictQuote(message);
+  const handleGenerateAI = async (mode, force = false) => {
     setVerdictMode(mode);
+    if (!force && aiCache[mode]) {
+      return aiCache[mode];
+    }
+
+    const message = await getAIGeneration(data.username, buildStatsPayload(), mode);
+    setAiCache(prev => {
+      const next = { ...prev, [mode]: message };
+      try {
+        localStorage.setItem(getStorageKey(data.username), JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
     return message;
   };
 
   const selectVariantByIndex = async (nextIdx) => {
     const normalized = ((nextIdx % CARD_VARIANTS.length) + CARD_VARIANTS.length) % CARD_VARIANTS.length;
     setVariantIdx(normalized);
-    if (CARD_VARIANTS[normalized].id === 'verdict' && !verdictQuote && !loadingVerdict) {
+    if (CARD_VARIANTS[normalized].id === 'verdict' && !aiCache[verdictMode] && !loadingVerdict) {
       setLoadingVerdict(true);
       try {
         await handleGenerateAI(verdictMode);

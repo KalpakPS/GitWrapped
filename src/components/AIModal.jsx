@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Share2, Copy, Flame, Zap, Check, ChevronRight, Loader2 } from 'lucide-react';
+import { X, Share2, Copy, Flame, Zap, Check, Loader2, RefreshCw } from 'lucide-react';
 
 const LOADING_MESSAGES = {
   roast: [
@@ -40,18 +40,18 @@ export default function AIModal({ isOpen, onClose, mode, username, stats, onGene
     }
   }, [isOpen, mode]);
 
-  const handleGenerate = async (retryCount = 0) => {
+  const handleGenerate = async (retryCount = 0, force = false) => {
     setLoading(true);
     setError(null);
     try {
-      const result = await onGenerate(mode);
+      const result = await onGenerate(mode, force);
       setResponse(result);
     } catch (err) {
       if (retryCount < 1) {
         // Wait 1.5s and retry once
         setLoadingMessage("Retrying in a moment...");
         await new Promise(resolve => setTimeout(resolve, 1500));
-        return handleGenerate(retryCount + 1);
+        return handleGenerate(retryCount + 1, force);
       }
       setError(err.message || 'Something went wrong');
     } finally {
@@ -156,8 +156,8 @@ export default function AIModal({ isOpen, onClose, mode, username, stats, onGene
                 <div className="text-center p-6 bg-red-500/10 rounded-2xl border border-red-500/20">
                   <p className="text-red-400 mb-4">{error}</p>
                   <button 
-                    onClick={handleGenerate}
-                    className="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-bold"
+                    onClick={() => handleGenerate(0, true)}
+                    className="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-bold cursor-pointer"
                   >
                     Try Again
                   </button>
@@ -194,6 +194,14 @@ export default function AIModal({ isOpen, onClose, mode, username, stats, onGene
                     >
                       {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       {copied ? 'Copied!' : 'Copy Text'}
+                    </button>
+                    <button
+                      onClick={() => handleGenerate(0, true)}
+                      title="Generate a new response"
+                      className="flex items-center justify-center gap-2 border border-white/10 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white font-semibold py-2.5 md:py-3 px-4 rounded-xl transition-colors cursor-pointer text-sm"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      <span className="sm:hidden">Regenerate</span>
                     </button>
                   </div>
                 </motion.div>
