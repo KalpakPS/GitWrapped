@@ -18,14 +18,14 @@ const ROUTES = [
   },
   {
     path: '/github-wrapped',
-    outFile: 'github-wrapped/index.html',
+    outFile: 'github-wrapped.html',
     title: 'GitHub Wrapped 2026 — Rolling 365-Day Recap | GitWrapped',
     description:
       'Generate your GitHub Wrapped 2026 anytime with GitWrapped. Explore rolling 365-day commits, language DNA, streaks, developer class, and AI roast.',
   },
   {
     path: '/battle',
-    outFile: 'battle/index.html',
+    outFile: 'battle.html',
     title: 'GitHub Code Battle — 1v1 Developer Stats Comparison | GitWrapped',
     description:
       'Compare any two GitHub profiles head-to-head with GitWrapped Code Battle. Race commits, pull requests, stars, streaks, and power level over the last 365 days.',
