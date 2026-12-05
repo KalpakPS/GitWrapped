@@ -1,5 +1,19 @@
 export const patchNotes = [
   {
+    version: "2.0.0",
+    date: "December 5, 2026",
+    title: "The 365-Day Experience Overhaul",
+    highlights: [
+      "Built-in Soundtrack (3 Switchable NCM Tracks)",
+      "New Slides: Peak Moment, Commit Craft & GitHub Era",
+      "3 Card Styles: Identity, 365-Day Receipt & AI Verdict",
+      "Code Battle Arena with Interactive Tug-of-War Rounds",
+      "5 Achievement Rarity Tiers & 17 Milestones",
+      "Code Reviews, Diff Stats & Byte-Weighted Language DNA",
+    ],
+    notes: "A full interactive rework with pointer-reactive cards, Groq AI caching and fallback, and evergreen 365-day storytelling."
+  },
+  {
     version: "1.2.2",
     date: "April 4, 2026",
     title: "The Contender's Report Update",
