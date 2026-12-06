@@ -52,6 +52,11 @@ export default function Results() {
           window.gtag('event', 'view_recap_success', {
             'username': username
           });
+          window.gtag('event', 'conversion', {
+            'send_to': 'AW-18617139647/hCI2CJLYn8YdEL-DrK1F',
+            'value': 1.0,
+            'currency': 'INR'
+          });
         }
       } catch (err) {
         console.error(err);
