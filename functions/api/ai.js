@@ -3,6 +3,8 @@
  * with deterministic stat-driven fallback so the feature never fails.
  */
 
+import { checkRateLimit } from '../_lib/rateLimit.js';
+
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 function buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin }) {
@@ -60,11 +62,32 @@ export async function onRequest(context) {
     });
   }
 
-  const { username, stats, mode, user1, user2 } = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  const { username, stats, mode, user1, user2 } = body || {};
   const winner = (user1?.power || 0) > (user2?.power || 0) ? user1 : user2;
   const loser = (user1?.power || 0) > (user2?.power || 0) ? user2 : user1;
   const margin = Math.abs((user1?.power || 0) - (user2?.power || 0));
   const apiKey = env.GROQ_API_KEY;
+
+  const { allowed } = await checkRateLimit(env.AI_RATE_LIMITER, request, 'ai', {
+    limit: 5,
+    windowSeconds: 60
+  });
+  if (!allowed) {
+    const message = buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin });
+    return new Response(JSON.stringify({ message, source: 'local', rateLimited: true }), {
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
 
   if (!apiKey) {
     const message = buildFallbackMessage({ username, stats, mode, user1, user2, winner, loser, margin });

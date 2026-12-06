@@ -18,7 +18,10 @@ export async function onRequest(context) {
     const finalTotal = total + BASE_COUNT;
     
     return new Response(JSON.stringify({ total: finalTotal }), {
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'public, max-age=60'
+      }
     });
   } catch (err) {
     return new Response(JSON.stringify({ total: BASE_COUNT, error: err.message }), {
