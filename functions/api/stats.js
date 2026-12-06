@@ -3,7 +3,11 @@
  * Securely uses GITHUB_TOKEN from Cloudflare's environment.
  */
 
+import { checkRateLimit, rateLimitResponse } from '../_lib/rateLimit.js';
+
 const GITHUB_GRAPHQL_API = 'https://api.github.com/graphql';
+const ANONYMOUS_CACHE_TTL_SECONDS = 300;
+const GITHUB_USERNAME_RE = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -14,6 +18,7 @@ export async function onRequest(context) {
   
   // Extract token from cookie or fallback to environment variable
   let token = env.GITHUB_TOKEN;
+  let hasUserSession = false;
   const cookieHeader = request.headers.get('Cookie');
   if (cookieHeader) {
     const cookies = cookieHeader.split(';').reduce((acc, cookie) => {
@@ -25,6 +30,7 @@ export async function onRequest(context) {
     if (session && session.includes(':')) {
       const [userToken] = session.split(':');
       token = userToken;
+      hasUserSession = true;
     }
   }
 
@@ -35,11 +41,40 @@ export async function onRequest(context) {
     });
   }
 
+  if (!GITHUB_USERNAME_RE.test(username)) {
+    return new Response(JSON.stringify({ error: 'Invalid GitHub username' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
   if (!token) {
     return new Response(JSON.stringify({ error: 'GitHub API token is not configured' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });
+  }
+
+  const { allowed } = await checkRateLimit(env.STATS_RATE_LIMITER, request, 'stats', {
+    limit: 12,
+    windowSeconds: 60
+  });
+  if (!allowed) {
+    return rateLimitResponse('Too many stats requests. Please wait a minute and try again.', 60);
+  }
+
+  const cache = !hasUserSession && typeof caches !== 'undefined' ? caches.default : null;
+  const cacheUrl = new URL(url.origin);
+  cacheUrl.pathname = '/api/stats';
+  cacheUrl.searchParams.set('username', username.toLowerCase());
+  cacheUrl.searchParams.set('tz', tz);
+  const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
+
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      return cached;
+    }
   }
 
   try {
@@ -62,9 +97,19 @@ export async function onRequest(context) {
       })());
     }
     
-    return new Response(JSON.stringify({ ...stats, gamified }), {
-      headers: { 'Content-Type': 'application/json' }
+    const responseHeaders = {
+      'Content-Type': 'application/json',
+      ...(cache ? { 'Cache-Control': `public, max-age=${ANONYMOUS_CACHE_TTL_SECONDS}` } : {}),
+    };
+    const response = new Response(JSON.stringify({ ...stats, gamified }), {
+      headers: responseHeaders
     });
+
+    if (cache) {
+      context.waitUntil(cache.put(cacheKey, response.clone()));
+    }
+
+    return response;
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,

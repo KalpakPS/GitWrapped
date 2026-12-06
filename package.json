@@ -32,6 +32,6 @@
     "globals": "^17.4.0",
     "tailwindcss": "^4.2.2",
     "vite": "^8.0.1",
-    "wrangler": "^3.111.0"
+    "wrangler": "^4.171.0"
   }
 }

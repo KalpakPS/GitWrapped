@@ -1,3 +1,5 @@
+import { checkRateLimit, rateLimitResponse } from '../../_lib/rateLimit.js';
+
 /**
  * Cloudflare Pages Function: GitHub OAuth Callback
  */
@@ -7,6 +9,14 @@ export async function onRequest(context) {
   const code = url.searchParams.get('code');
   const clientId = env.GITHUB_CLIENT_ID;
   const clientSecret = env.GITHUB_CLIENT_SECRET;
+
+  const { allowed } = await checkRateLimit(env.AUTH_RATE_LIMITER, request, 'auth', {
+    limit: 10,
+    windowSeconds: 60
+  });
+  if (!allowed) {
+    return rateLimitResponse('Too many login attempts. Please wait a minute and try again.', 60);
+  }
 
   if (!code) {
     return new Response(JSON.stringify({ error: 'No code provided' }), {
