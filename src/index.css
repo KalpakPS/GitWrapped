@@ -76,14 +76,17 @@ h1, h2, h3, .font-display {
   color: #000000;
 }
 
-.slide-container {
-  @apply flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-3 sm:p-4 md:p-8 overflow-y-auto;
-  max-height: 100dvh;
-  scrollbar-width: none;
-}
+@layer components {
+  .slide-container {
+    @apply flex flex-col items-center justify-center h-full w-full max-w-4xl mx-auto p-3 sm:p-4 md:p-8 overflow-y-auto;
+    justify-content: safe center;
+    max-height: 100dvh;
+    scrollbar-width: none;
+  }
 
-.slide-container::-webkit-scrollbar {
-  display: none;
+  .slide-container::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .wrapped-bg {
