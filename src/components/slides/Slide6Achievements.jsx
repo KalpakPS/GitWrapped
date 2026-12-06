@@ -104,7 +104,7 @@ export default function Slide6Achievements({ data }) {
   const spotlightTheme = spotlight ? (RARITY_THEME[spotlight.rarity] || RARITY_THEME.common) : RARITY_THEME.common;
 
   return (
-    <div className="slide-container space-y-5 md:space-y-7 justify-start md:justify-center overflow-y-auto py-4">
+    <div className="slide-container space-y-5 md:space-y-7 justify-start md:justify-center overflow-y-auto pt-6 pb-8 md:py-8">
       <motion.div
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
